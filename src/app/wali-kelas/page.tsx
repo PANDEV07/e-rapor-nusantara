@@ -51,13 +51,19 @@ export default function WaliKelasPage() {
 
   useEffect(() => {
     if (!selectedStudentId) return;
+    let active = true;
     setToast("");
     fetch(`/api/reports?studentId=${selectedStudentId}`)
-      .then((r) => r.json())
+      .then(async (r) => (r.ok ? await r.json() : null))
       .then((d) => {
+        if (!active || !d) return;
         setCurriculum(d.curriculum || null);
         setMeta(d.reportMeta || null);
-      });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, [selectedStudentId]);
 
   const handleSave = async () => {

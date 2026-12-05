@@ -62,13 +62,24 @@ function LegerContent() {
 
   useEffect(() => {
     if (!selectedClassId) return;
+    let active = true;
     setLoading(true);
     fetch(`/api/leger?classId=${selectedClassId}`)
-      .then((r) => r.json())
+      .then(async (r) => (r.ok ? ((await r.json()) as LegerData) : null))
       .then((d) => {
-        setLeger(d);
+        if (!active) return;
+        setLeger(d && d.schoolClass ? d : null);
         setLoading(false);
+      })
+      .catch(() => {
+        if (active) {
+          setLeger(null);
+          setLoading(false);
+        }
       });
+    return () => {
+      active = false;
+    };
   }, [selectedClassId]);
 
   const exportCsv = () => {

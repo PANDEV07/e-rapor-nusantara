@@ -63,13 +63,21 @@ export default function NilaiPage() {
   const loadGradebook = async (csId: number) => {
     if (!csId) return;
     setLoading(true);
-    const res = await fetch(`/api/grades?classSubjectId=${csId}`);
-    const d = await res.json();
-    setCurriculum(d.curriculum || null);
-    setCsMeta(d.classSubject || null);
-    setTpText((d.classSubject?.tp_list || []).join("\n"));
-    setRows(d.rows || []);
-    setLoading(false);
+    try {
+      const res = await fetch(`/api/grades?classSubjectId=${csId}`);
+      if (!res.ok) {
+        setRows([]);
+        setLoading(false);
+        return;
+      }
+      const d = await res.json();
+      setCurriculum(d.curriculum || null);
+      setCsMeta(d.classSubject || null);
+      setTpText((d.classSubject?.tp_list || []).join("\n"));
+      setRows(d.rows || []);
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {

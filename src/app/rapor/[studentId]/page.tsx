@@ -62,13 +62,20 @@ export default function StudentReportDetailPage() {
 
   useEffect(() => {
     if (!studentId) return;
+    let active = true;
     fetch(`/api/reports?studentId=${studentId}`)
-      .then((r) => r.json())
+      .then(async (r) => (r.ok ? ((await r.json()) as ReportResponse) : null))
       .then((d) => {
-        if (!d.error) setData(d);
+        if (!active) return;
+        if (d && d.student) setData(d);
         setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [studentId]);
 
   const isK13 = data?.curriculum.type === "k13";

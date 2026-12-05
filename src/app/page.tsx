@@ -44,15 +44,32 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
     setLoading(true);
     const q = jenjang === "ALL" ? "" : `?jenjang=${jenjang}`;
     fetch(`/api/dashboard${q}`)
-      .then((r) => r.json())
+      .then(async (r) => {
+        if (!r.ok) return null;
+        return (await r.json()) as DashboardData;
+      })
       .then((d) => {
-        setData(d);
+        if (!active) return;
+        if (d && d.kpis) {
+          setData(d);
+        } else {
+          setData(null);
+        }
         setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch(() => {
+        if (active) {
+          setData(null);
+          setLoading(false);
+        }
+      });
+    return () => {
+      active = false;
+    };
   }, [jenjang]);
 
   const predOrder = ["A", "B", "C", "D"];
