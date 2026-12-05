@@ -27,27 +27,16 @@ export function getStorageMode(): "vercel-blob" | "local-sqlite" {
 async function getSqlJs(): Promise<SqlJsStatic> {
   if (!sqlJsPromise) {
     sqlJsPromise = (async () => {
-      const candidatePaths: string[] = [
-        path.join(process.cwd(), "node_modules", "sql.js", "dist", "sql-wasm.wasm"),
-        path.join(__dirname, "..", "..", "node_modules", "sql.js", "dist", "sql-wasm.wasm"),
-      ];
-      try {
-        // eslint-disable-next-line @typescript-eslint/no-require-imports
-        const resolved = require.resolve("sql.js/dist/sql-wasm.wasm");
-        if (resolved) candidatePaths.unshift(resolved);
-      } catch {
-        // ignore if require.resolve fails in bundler
-      }
+      const wasmPath = path.join(
+        process.cwd(),
+        "node_modules",
+        "sql.js",
+        "dist",
+        "sql-wasm.wasm"
+      );
 
-      let wasmBinary: Buffer | undefined;
-      for (const p of candidatePaths) {
-        if (fs.existsSync(p)) {
-          wasmBinary = fs.readFileSync(p);
-          break;
-        }
-      }
-
-      if (wasmBinary) {
+      if (fs.existsSync(/*turbopackIgnore: true*/ wasmPath)) {
+        const wasmBinary = fs.readFileSync(/*turbopackIgnore: true*/ wasmPath);
         const ab = new ArrayBuffer(wasmBinary.byteLength);
         new Uint8Array(ab).set(wasmBinary);
         return initSqlJs({ wasmBinary: ab });
