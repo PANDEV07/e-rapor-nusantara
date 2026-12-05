@@ -2,58 +2,48 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  GraduationCap,
-  ShieldCheck,
-  BookOpen,
-  UserCheck,
-  Database,
-  ArrowRight,
-  Lock,
-  Mail,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 const DEMO_ACCOUNTS = [
   {
     label: "Admin Sekolah",
-    desc: "Akses penuh: kurikulum, kelas, siswa, guru & SQLite",
+    desc: "Akses penuh: kurikulum, kelas, siswa, guru, dan SQLite",
     email: "admin@erapor.sch.id",
     pass: "admin123",
     badge: "Admin",
-    color: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    badgeClass: "bg-ink text-paper",
   },
   {
     label: "Wali Kelas SD (4A)",
-    desc: "Kurikulum Merdeka • Fase B • P5 & Rapor SD",
+    desc: "Kurikulum Merdeka, Fase B, P5, dan rapor SD",
     email: "walisd@erapor.sch.id",
     pass: "guru123",
     badge: "SD",
-    color: "bg-rose-50 text-rose-700 border-rose-200",
+    badgeClass: "bg-mark text-mark-ink",
   },
   {
     label: "Wali Kelas SMP (8A)",
-    desc: "Kurikulum 2013 (K13) • KI-3/KI-4 & Sikap SMP",
+    desc: "Kurikulum 2013 (K13), KI-3, KI-4, dan sikap SMP",
     email: "walismp@erapor.sch.id",
     pass: "guru123",
     badge: "SMP",
-    color: "bg-blue-50 text-blue-700 border-blue-200",
+    badgeClass: "bg-field text-field-ink",
   },
   {
     label: "Wali Kelas SMA (11 MIPA 1)",
-    desc: "Kurikulum Merdeka • Fase F • Peminatan SMA",
+    desc: "Kurikulum Merdeka, Fase F, peminatan SMA",
     email: "walisma@erapor.sch.id",
     pass: "guru123",
     badge: "SMA",
-    color: "bg-indigo-50 text-indigo-700 border-indigo-200",
+    badgeClass: "bg-ink text-paper",
   },
   {
     label: "Guru Mata Pelajaran",
-    desc: "Input nilai Matematika, IPA, Fisika & Informatika",
+    desc: "Input nilai Matematika, IPA, Fisika, dan Informatika",
     email: "guru@erapor.sch.id",
     pass: "guru123",
     badge: "Mapel",
-    color: "bg-amber-50 text-amber-700 border-amber-200",
+    badgeClass: "bg-paper-3 text-ink",
   },
 ];
 
@@ -75,13 +65,13 @@ export default function LoginPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "Login gagal.");
+        setError(data.error || "Login gagal. Periksa email dan kata sandi Anda.");
         setLoading(false);
         return;
       }
       router.replace("/");
     } catch {
-      setError("Gagal terhubung ke server.");
+      setError("Gagal terhubung ke server. Coba beberapa saat lagi.");
       setLoading(false);
     }
   };
@@ -92,145 +82,121 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-12 bg-slate-50">
-      {/* Left Hero Panel */}
-      <div className="lg:col-span-6 xl:col-span-7 bg-slate-900 text-white p-8 sm:p-12 lg:p-16 flex flex-col justify-between relative overflow-hidden">
-        <div className="absolute -top-24 -right-24 w-96 h-96 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-32 -left-24 w-96 h-96 bg-teal-500/15 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative z-10">
-          <div className="inline-flex items-center gap-3 mb-10">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-950/50">
-              <GraduationCap className="w-7 h-7 text-white" />
-            </div>
-            <div>
-              <h1 className="text-xl font-bold tracking-tight">E-Rapor Nusantara</h1>
-              <p className="text-xs text-emerald-300 font-medium">
-                Sistem Pencatatan Nilai Guru SD • SMP • SMA
-              </p>
-            </div>
+    <div className="min-h-screen grid lg:grid-cols-12 bg-paper text-ink">
+      {/* Left Swiss Poster Column */}
+      <div className="lg:col-span-7 flex flex-col justify-between bg-paper">
+        <div className="p-8 sm:p-12 lg:p-16 space-y-10">
+          {/* Grid Wordmark */}
+          <div className="hm-wordmark">
+            <span className="hm-wordmark-mark" aria-hidden="true" />
+            <span className="flex flex-col">
+              <span className="font-bold text-ink">E-Rapor</span>
+              <span className="font-normal text-ink-2">Nusantara</span>
+            </span>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight max-w-xl">
-            Kelola Nilai Siswa &amp; Cetak Rapor Resmi dengan{" "}
-            <span className="text-emerald-400">Kurikulum Fleksibel</span>
-          </h2>
-          <p className="mt-4 text-slate-300 text-base max-w-lg leading-relaxed">
-            Dirancang khusus untuk guru di Indonesia dari jenjang SD hingga SMA. Mendukung
-            Kurikulum Merdeka (CP/TP &amp; P5), Kurikulum 2013 (KI-3/KI-4 &amp; Sikap),
-            serta Kurikulum Kustom sekolah dalam satu aplikasi online berbasis SQLite.
-          </p>
-
-          <div className="mt-10 grid sm:grid-cols-2 gap-4 max-w-xl">
-            <div className="p-4 rounded-xl bg-slate-800/70 border border-slate-700/70">
-              <BookOpen className="w-5 h-5 text-emerald-400 mb-2" />
-              <h3 className="font-semibold text-sm">Adaptif SD – SMA</h3>
-              <p className="text-xs text-slate-400 mt-1">
-                Fase A–F, preset mapel standar, bobot komponen &amp; skala predikat dapat disesuaikan.
-              </p>
-            </div>
-            <div className="p-4 rounded-xl bg-slate-800/70 border border-slate-700/70">
-              <Sparkles className="w-5 h-5 text-emerald-400 mb-2" />
-              <h3 className="font-semibold text-sm">Deskripsi Rapor Otomatis</h3>
-              <p className="text-xs text-slate-400 mt-1">
-                Hitung nilai akhir, KKM/KKTP, predikat, dan narasi capaian kompetensi instan.
-              </p>
-            </div>
-            <div className="p-4 rounded-xl bg-slate-800/70 border border-slate-700/70">
-              <Database className="w-5 h-5 text-emerald-400 mb-2" />
-              <h3 className="font-semibold text-sm">Database SQLite + Cloud</h3>
-              <p className="text-xs text-slate-400 mt-1">
-                Menggunakan engine SQLite resmi tersinkron online, siap unduh &amp; pulihkan file .sqlite.
-              </p>
-            </div>
-            <div className="p-4 rounded-xl bg-slate-800/70 border border-slate-700/70">
-              <ShieldCheck className="w-5 h-5 text-emerald-400 mb-2" />
-              <h3 className="font-semibold text-sm">Akses Multi-Peran</h3>
-              <p className="text-xs text-slate-400 mt-1">
-                Pemisahan peran Admin Sekolah, Wali Kelas, dan Guru Mata Pelajaran.
-              </p>
-            </div>
+          <div className="space-y-5 max-w-2xl">
+            <h1 className="font-display font-bold text-ink text-4xl sm:text-5xl lg:text-6xl leading-[0.98] tracking-[-0.035em] max-w-[16ch]">
+              Pencatatan nilai siswa dari SD hingga SMA.
+            </h1>
+            <p className="text-base sm:text-lg text-ink-2 max-w-[48ch] leading-relaxed">
+              Buku nilai dan cetak rapor resmi yang menyesuaikan Kurikulum Merdeka,
+              Kurikulum 2013, dan kurikulum kustom sekolah dengan penyimpanan SQLite online.
+            </p>
           </div>
         </div>
 
-        <div className="relative z-10 mt-10 pt-6 border-t border-slate-800 flex flex-wrap items-center gap-3 text-xs text-slate-400">
-          <span className="px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 font-semibold">SD (Fase A-C)</span>
-          <span className="px-2.5 py-1 rounded-full bg-blue-500/20 text-blue-300 font-semibold">SMP (Fase D)</span>
-          <span className="px-2.5 py-1 rounded-full bg-indigo-500/20 text-indigo-300 font-semibold">SMA (Fase E-F)</span>
+        {/* Bottom Ultramarine Field (Grid signature colour block) */}
+        <div className="hm-field p-8 sm:p-12 lg:px-16 lg:py-12 grid sm:grid-cols-3 gap-8">
+          <div>
+            <p className="font-display text-3xl font-bold num leading-none">SD, SMP, SMA</p>
+            <p className="mt-2 text-sm text-field-ink/90">
+              Mendukung Fase A sampai Fase F dengan preset mata pelajaran per jenjang.
+            </p>
+          </div>
+          <div>
+            <p className="font-display text-3xl font-bold num leading-none">3 Kurikulum</p>
+            <p className="mt-2 text-sm text-field-ink/90">
+              Kurikulum Merdeka dengan P5, K13 dengan KI-3 dan KI-4, serta template kustom.
+            </p>
+          </div>
+          <div>
+            <p className="font-display text-3xl font-bold num leading-none">SQLite</p>
+            <p className="mt-2 text-sm text-field-ink/90">
+              Tersinkron ke penyimpanan cloud dengan backup dan pemulihan berkas .sqlite.
+            </p>
+          </div>
         </div>
       </div>
 
-      {/* Right Login Panel */}
-      <div className="lg:col-span-6 xl:col-span-5 p-6 sm:p-10 lg:p-12 flex items-center justify-center">
-        <div className="w-full max-w-md space-y-6">
-          <div>
-            <h2 className="text-2xl font-bold text-slate-900">Masuk ke Portal Guru</h2>
-            <p className="text-sm text-slate-500 mt-1">
+      {/* Right Authentication Well */}
+      <div className="lg:col-span-5 bg-paper-2 p-8 sm:p-12 flex flex-col justify-center">
+        <div className="w-full max-w-md mx-auto space-y-8">
+          <div className="space-y-1.5">
+            <h2 className="font-display font-bold text-2xl text-ink">Masuk ke portal guru</h2>
+            <p className="text-sm text-muted">
               Gunakan akun sekolah Anda atau pilih salah satu akun demo di bawah.
             </p>
           </div>
 
-          <form
-            onSubmit={handleSubmit}
-            className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4"
-          >
+          <form onSubmit={handleSubmit} className="space-y-5">
             {error && (
-              <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-medium">
+              <div
+                role="alert"
+                className="p-3 bg-mark text-mark-ink text-sm font-medium"
+              >
                 {error}
               </div>
             )}
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Email Guru / Admin
+            <div className="space-y-1.5">
+              <label htmlFor="login-email" className="block text-sm font-medium text-ink">
+                Email guru atau admin
               </label>
-              <div className="relative">
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none"
-                  placeholder="nama@sekolah.sch.id"
-                />
-              </div>
+              <input
+                id="login-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="hm-input min-h-[48px]"
+                placeholder="nama@sekolah.sch.id"
+              />
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Kata Sandi
+            <div className="space-y-1.5">
+              <label htmlFor="login-password" className="block text-sm font-medium text-ink">
+                Kata sandi
               </label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none"
-                  placeholder="••••••••"
-                />
-              </div>
+              <input
+                id="login-password"
+                name="password"
+                type="password"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="hm-input min-h-[48px]"
+                placeholder="Masukkan kata sandi"
+              />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-colors shadow-sm"
+              className="hm-btn-primary w-full min-h-[52px] text-base"
             >
-              {loading ? "Memverifikasi..." : "Masuk Sekarang"}
-              <ArrowRight className="w-4 h-4" />
+              {loading ? "Memverifikasi…" : "Masuk sekarang"}
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </form>
 
-          {/* Quick Demo Accounts */}
-          <div className="space-y-2.5">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-              <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Login Cepat Akun Demo (Klik Langsung)</span>
-            </div>
-            <div className="grid gap-2">
+          {/* Hairline Demo Account Directory */}
+          <div className="pt-6 border-t border-rule space-y-3">
+            <h3 className="text-sm font-semibold text-ink">Akun demo siap pakai</h3>
+            <div className="divide-y divide-rule border-t border-b border-rule bg-paper">
               {DEMO_ACCOUNTS.map((acc) => (
                 <button
                   key={acc.email}
@@ -241,22 +207,23 @@ export default function LoginPage() {
                     setPassword(acc.pass);
                     submitLogin(acc.email, acc.pass);
                   }}
-                  className="w-full text-left p-3 rounded-xl bg-white hover:bg-emerald-50/50 border border-slate-200 hover:border-emerald-300 transition-all flex items-center justify-between gap-3 group"
+                  className="w-full text-left px-4 py-3 hover:bg-paper-2 active:bg-paper-3 transition-colors flex items-center justify-between gap-3 group disabled:opacity-55 disabled:cursor-not-allowed"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold text-slate-800 group-hover:text-emerald-800">
+                      <span className="text-sm font-semibold text-ink group-hover:text-mark transition-colors">
                         {acc.label}
                       </span>
-                      <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-md border ${acc.color}`}
-                      >
+                      <span className={`text-xs font-semibold px-1.5 py-0.5 whitespace-nowrap ${acc.badgeClass}`}>
                         {acc.badge}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-500 truncate mt-0.5">{acc.desc}</p>
+                    <p className="text-xs text-muted truncate mt-0.5">{acc.desc}</p>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-slate-300 group-hover:text-emerald-600 shrink-0" />
+                  <ArrowRight
+                    className="w-4 h-4 text-muted group-hover:text-mark shrink-0 transition-colors"
+                    aria-hidden="true"
+                  />
                 </button>
               ))}
             </div>

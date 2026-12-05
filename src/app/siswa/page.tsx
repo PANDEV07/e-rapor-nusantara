@@ -15,7 +15,6 @@ export default function SiswaPage() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
 
-  // Modal Add/Edit
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Student | null>(null);
   const [form, setForm] = useState({
@@ -30,7 +29,6 @@ export default function SiswaPage() {
     class_id: 0,
   });
 
-  // Bulk CSV Import modal
   const [importOpen, setImportOpen] = useState(false);
   const [importClassId, setImportClassId] = useState(0);
   const [csvText, setCsvText] = useState(
@@ -174,273 +172,268 @@ export default function SiswaPage() {
 
   return (
     <AppShell
-      title="Data Peserta Didik"
-      subtitle="Kelola identitas siswa lintas jenjang SD, SMP, dan SMA lengkap dengan impor & ekspor CSV"
+      title="Data peserta didik"
+      subtitle="Kelola identitas siswa lintas jenjang SD, SMP, dan SMA lengkap dengan impor dan ekspor CSV"
       actions={
-        <div className="flex items-center gap-2">
-          <button
-            onClick={exportCsv}
-            className="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5"
-          >
-            <Download className="w-4 h-4" /> Ekspor CSV
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={exportCsv} className="hm-btn-secondary">
+            <Download className="w-4 h-4" aria-hidden="true" />
+            Ekspor CSV
           </button>
           {canEdit && (
             <>
-              <button
-                onClick={() => setImportOpen(true)}
-                className="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5"
-              >
-                <Upload className="w-4 h-4" /> Impor CSV
+              <button type="button" onClick={() => setImportOpen(true)} className="hm-btn-secondary">
+                <Upload className="w-4 h-4" aria-hidden="true" />
+                Impor CSV
               </button>
-              <button
-                onClick={openAdd}
-                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm"
-              >
-                <Plus className="w-4 h-4" /> Tambah Siswa
+              <button type="button" onClick={openAdd} className="hm-btn-primary">
+                <Plus className="w-4 h-4" aria-hidden="true" />
+                Tambah siswa
               </button>
             </>
           )}
         </div>
       }
     >
-      {/* Filters */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm mb-5 flex flex-wrap items-center gap-3">
+      {/* Filters Well */}
+      <div className="hm-well p-4 mb-6 flex flex-wrap items-center gap-3">
         <div className="relative flex-1 min-w-52">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search
+            className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2"
+            aria-hidden="true"
+          />
           <input
             value={search}
+            aria-label="Cari nama, NIS, atau NISN"
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && loadData()}
-            placeholder="Cari nama, NIS, atau NISN lalu tekan Enter..."
-            className="w-full pl-9 pr-4 py-2 text-sm rounded-xl border border-slate-300 outline-none focus:border-emerald-500"
+            placeholder="Cari nama, NIS, atau NISN lalu tekan Enter…"
+            className="hm-input pl-9"
           />
         </div>
         <select
+          aria-label="Filter jenjang"
           value={filterJenjang}
           onChange={(e) => {
             setFilterJenjang(e.target.value);
             setFilterClassId("");
           }}
-          className="px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white"
+          className="hm-select w-auto min-w-36"
         >
-          <option value="ALL">Semua Jenjang</option>
+          <option value="ALL">Semua jenjang</option>
           <option value="SD">SD</option>
           <option value="SMP">SMP</option>
           <option value="SMA">SMA</option>
         </select>
         <select
+          aria-label="Filter kelas"
           value={filterClassId}
           onChange={(e) => setFilterClassId(e.target.value)}
-          className="px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white"
+          className="hm-select w-auto min-w-44"
         >
-          <option value="">Semua Kelas</option>
+          <option value="">Semua kelas</option>
           {classes
             .filter((c) => filterJenjang === "ALL" || c.jenjang === filterJenjang)
             .map((c) => (
               <option key={c.id} value={c.id}>
-                {c.jenjang} — Kelas {c.name}
+                {c.jenjang}: Kelas {c.name}
               </option>
             ))}
         </select>
-        <button
-          onClick={loadData}
-          className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold"
-        >
+        <button type="button" onClick={loadData} className="hm-btn-primary">
           Cari
         </button>
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-slate-50 border-b border-slate-200 text-left text-xs font-bold text-slate-600 uppercase">
-                <th className="py-3.5 px-4">NIS / NISN</th>
-                <th className="py-3.5 px-4">Nama Peserta Didik</th>
-                <th className="py-3.5 px-4">L/P</th>
-                <th className="py-3.5 px-4">Kelas</th>
-                <th className="py-3.5 px-4">Orang Tua / Wali</th>
-                <th className="py-3.5 px-4 text-right">Aksi</th>
+      <div className="overflow-x-auto">
+        <table className="hm-table">
+          <thead>
+            <tr>
+              <th>NIS / NISN</th>
+              <th>Nama peserta didik</th>
+              <th>L/P</th>
+              <th>Kelas</th>
+              <th>Orang tua atau wali</th>
+              <th className="text-right">Tindakan</th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
+              <tr>
+                <td colSpan={6} className="py-10 text-center text-muted">
+                  Memuat data siswa…
+                </td>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {loading ? (
-                <tr>
-                  <td colSpan={6} className="py-8 text-center text-slate-400">
-                    Memuat data siswa...
+            ) : students.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="py-10 text-center text-muted">
+                  Tidak ada data siswa yang cocok.
+                </td>
+              </tr>
+            ) : (
+              students.map((s) => (
+                <tr key={s.id}>
+                  <td className="num text-xs">
+                    <div className="font-semibold text-ink">{s.nis}</div>
+                    <div className="text-muted">{s.nisn || "-"}</div>
+                  </td>
+                  <td>
+                    <div className="font-semibold text-ink">{s.name}</div>
+                    <div className="text-xs text-muted">
+                      {s.birth_place ? `${s.birth_place}, ${s.birth_date}` : ""}
+                    </div>
+                  </td>
+                  <td className="text-xs font-semibold text-ink-2">{s.gender}</td>
+                  <td>
+                    <div className="flex items-center gap-2">
+                      {s.jenjang && <JenjangBadge jenjang={s.jenjang} />}
+                      <span className="font-semibold text-ink">{s.class_name}</span>
+                    </div>
+                  </td>
+                  <td className="text-xs text-ink-2">{s.parent_name || "-"}</td>
+                  <td className="text-right whitespace-nowrap">
+                    <div className="inline-flex items-center gap-2">
+                      <Link href={`/rapor/${s.id}`} className="hm-link-action text-xs">
+                        <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+                        Rapor
+                      </Link>
+                      {canEdit && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => openEdit(s)}
+                            className="p-1.5 text-muted hover:text-ink transition-colors"
+                            title="Edit"
+                            aria-label={`Edit ${s.name}`}
+                          >
+                            <Pencil className="w-4 h-4" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(s)}
+                            className="p-1.5 text-muted hover:text-mark transition-colors"
+                            title="Hapus"
+                            aria-label={`Hapus ${s.name}`}
+                          >
+                            <Trash2 className="w-4 h-4" aria-hidden="true" />
+                          </button>
+                        </>
+                      )}
+                    </div>
                   </td>
                 </tr>
-              ) : students.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="py-8 text-center text-slate-400">
-                    Tidak ada data siswa yang cocok.
-                  </td>
-                </tr>
-              ) : (
-                students.map((s) => (
-                  <tr key={s.id} className="hover:bg-slate-50/80">
-                    <td className="py-3 px-4 font-mono text-xs">
-                      <div className="font-semibold text-slate-900">{s.nis}</div>
-                      <div className="text-slate-400">{s.nisn || "—"}</div>
-                    </td>
-                    <td className="py-3 px-4">
-                      <div className="font-semibold text-slate-900">{s.name}</div>
-                      <div className="text-xs text-slate-400">
-                        {s.birth_place ? `${s.birth_place}, ${s.birth_date}` : ""}
-                      </div>
-                    </td>
-                    <td className="py-3 px-4 text-xs font-semibold text-slate-600">{s.gender}</td>
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-1.5">
-                        {s.jenjang && <JenjangBadge jenjang={s.jenjang} />}
-                        <span className="font-semibold text-slate-800">{s.class_name}</span>
-                      </div>
-                    </td>
-                    <td className="py-3 px-4 text-xs text-slate-600">{s.parent_name || "—"}</td>
-                    <td className="py-3 px-4">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <Link
-                          href={`/rapor/${s.id}`}
-                          className="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-semibold flex items-center gap-1"
-                        >
-                          <FileText className="w-3.5 h-3.5" /> Rapor
-                        </Link>
-                        {canEdit && (
-                          <>
-                            <button
-                              onClick={() => openEdit(s)}
-                              className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900"
-                              title="Edit"
-                            >
-                              <Pencil className="w-4 h-4" />
-                            </button>
-                            <button
-                              onClick={() => handleDelete(s)}
-                              className="p-1.5 rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600"
-                              title="Hapus"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+              ))
+            )}
+          </tbody>
+        </table>
       </div>
 
       {/* Add/Edit Student Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-ink/60 z-50 flex items-center justify-center p-4">
           <form
             onSubmit={handleSave}
-            className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl"
+            className="bg-paper border-2 border-ink max-w-lg w-full p-6 space-y-4"
           >
-            <div className="flex items-center justify-between">
-              <h3 className="font-bold text-slate-900">
-                {editing ? "Edit Data Siswa" : "Tambah Siswa Baru"}
+            <div className="flex items-center justify-between pb-3 border-b border-rule">
+              <h3 className="font-display font-bold text-ink">
+                {editing ? "Edit data siswa" : "Tambah siswa baru"}
               </h3>
-              <button type="button" onClick={() => setModalOpen(false)}>
-                <X className="w-5 h-5 text-slate-400" />
+              <button
+                type="button"
+                aria-label="Tutup dialog"
+                onClick={() => setModalOpen(false)}
+                className="p-1 text-muted hover:text-ink"
+              >
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
             <div className="grid sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">NIS *</label>
+              <div className="space-y-1">
+                <label className="block text-xs font-semibold text-ink">NIS</label>
                 <input
                   required
                   value={form.nis}
                   onChange={(e) => setForm({ ...form, nis: e.target.value })}
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 font-mono"
+                  className="hm-input num"
                 />
               </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">NISN</label>
+              <div className="space-y-1">
+                <label className="block text-xs font-semibold text-ink">NISN</label>
                 <input
                   value={form.nisn}
                   onChange={(e) => setForm({ ...form, nisn: e.target.value })}
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 font-mono"
+                  className="hm-input num"
                 />
               </div>
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap *</label>
+              <div className="sm:col-span-2 space-y-1">
+                <label className="block text-xs font-semibold text-ink">Nama lengkap</label>
                 <input
                   required
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"
+                  className="hm-input"
                 />
               </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Kelas *</label>
+              <div className="space-y-1">
+                <label className="block text-xs font-semibold text-ink">Kelas</label>
                 <select
                   required
                   value={form.class_id}
                   onChange={(e) => setForm({ ...form, class_id: Number(e.target.value) })}
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"
+                  className="hm-select"
                 >
                   {classes.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.jenjang} — Kelas {c.name}
+                      {c.jenjang}: Kelas {c.name}
                     </option>
                   ))}
                 </select>
               </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Jenis Kelamin</label>
+              <div className="space-y-1">
+                <label className="block text-xs font-semibold text-ink">Jenis kelamin</label>
                 <select
                   value={form.gender}
                   onChange={(e) => setForm({ ...form, gender: e.target.value as "L" | "P" })}
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"
+                  className="hm-select"
                 >
                   <option value="L">Laki-laki (L)</option>
                   <option value="P">Perempuan (P)</option>
                 </select>
               </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Tempat Lahir</label>
+              <div className="space-y-1">
+                <label className="block text-xs font-semibold text-ink">Tempat lahir</label>
                 <input
                   value={form.birth_place}
                   onChange={(e) => setForm({ ...form, birth_place: e.target.value })}
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"
+                  className="hm-input"
                 />
               </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Tanggal Lahir</label>
+              <div className="space-y-1">
+                <label className="block text-xs font-semibold text-ink">Tanggal lahir</label>
                 <input
                   type="date"
                   value={form.birth_date}
                   onChange={(e) => setForm({ ...form, birth_date: e.target.value })}
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"
+                  className="hm-input"
                 />
               </div>
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Nama Orang Tua / Wali</label>
+              <div className="sm:col-span-2 space-y-1">
+                <label className="block text-xs font-semibold text-ink">Nama orang tua atau wali</label>
                 <input
                   value={form.parent_name}
                   onChange={(e) => setForm({ ...form, parent_name: e.target.value })}
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"
+                  className="hm-input"
                 />
               </div>
             </div>
             <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                className="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold"
-              >
+              <button type="button" onClick={() => setModalOpen(false)} className="hm-btn-secondary">
                 Batal
               </button>
-              <button
-                type="submit"
-                className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold"
-              >
-                Simpan Siswa
+              <button type="submit" className="hm-btn-primary">
+                Simpan siswa
               </button>
             </div>
           </form>
@@ -449,54 +442,52 @@ export default function SiswaPage() {
 
       {/* Bulk CSV Import Modal */}
       {importOpen && (
-        <div className="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-ink/60 z-50 flex items-center justify-center p-4">
           <form
             onSubmit={handleImportCsv}
-            className="bg-white rounded-2xl max-w-xl w-full p-6 space-y-4 shadow-xl"
+            className="bg-paper border-2 border-ink max-w-xl w-full p-6 space-y-4"
           >
-            <div className="flex items-center justify-between">
-              <h3 className="font-bold text-slate-900">Impor Massal Siswa (Format CSV)</h3>
-              <button type="button" onClick={() => setImportOpen(false)}>
-                <X className="w-5 h-5 text-slate-400" />
+            <div className="flex items-center justify-between pb-3 border-b border-rule">
+              <h3 className="font-display font-bold text-ink">Impor massal siswa (CSV)</h3>
+              <button
+                type="button"
+                aria-label="Tutup dialog"
+                onClick={() => setImportOpen(false)}
+                className="p-1 text-muted hover:text-ink"
+              >
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Masukkan ke Kelas</label>
+            <div className="space-y-1">
+              <label className="block text-xs font-semibold text-ink">Masukkan ke kelas</label>
               <select
                 value={importClassId}
                 onChange={(e) => setImportClassId(Number(e.target.value))}
-                className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"
+                className="hm-select"
               >
                 {classes.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.jenjang} — Kelas {c.name}
+                    {c.jenjang}: Kelas {c.name}
                   </option>
                 ))}
               </select>
             </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Tempel Data CSV (NIS, NISN, Nama, JK, Tempat Lahir, Tgl Lahir, Orang Tua)
+            <div className="space-y-1">
+              <label className="block text-xs font-semibold text-ink">
+                Tempel data CSV (NIS, NISN, Nama, JK, Tempat Lahir, Tgl Lahir, Orang Tua)
               </label>
               <textarea
                 rows={6}
                 value={csvText}
                 onChange={(e) => setCsvText(e.target.value)}
-                className="w-full px-3 py-2 text-xs font-mono rounded-xl border border-slate-300"
+                className="hm-textarea text-xs"
               />
             </div>
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setImportOpen(false)}
-                className="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold"
-              >
+              <button type="button" onClick={() => setImportOpen(false)} className="hm-btn-secondary">
                 Batal
               </button>
-              <button
-                type="submit"
-                className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold"
-              >
+              <button type="submit" className="hm-btn-primary">
                 Impor ke SQLite
               </button>
             </div>

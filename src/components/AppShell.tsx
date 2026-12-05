@@ -17,7 +17,6 @@ import {
   Menu,
   X,
   Database,
-  GraduationCap,
 } from "lucide-react";
 import type { School, SessionUser } from "@/lib/types";
 import { ROLE_LABELS } from "@/lib/grading";
@@ -31,46 +30,46 @@ interface AppShellProps {
 
 const NAV_GROUPS = [
   {
-    label: "Utama",
+    label: "Ringkasan",
     items: [
       { href: "/", label: "Dashboard", icon: LayoutDashboard, roles: ["admin", "wali_kelas", "guru_mapel"] },
     ],
   },
   {
-    label: "Penilaian & Rapor",
+    label: "Penilaian dan rapor",
     items: [
-      { href: "/nilai", label: "Input Nilai Mapel", icon: ClipboardEdit, roles: ["admin", "wali_kelas", "guru_mapel"] },
-      { href: "/wali-kelas", label: "Wali Kelas & P5", icon: BookOpenCheck, roles: ["admin", "wali_kelas"] },
-      { href: "/leger", label: "Leger Nilai Kelas", icon: Table2, roles: ["admin", "wali_kelas", "guru_mapel"] },
-      { href: "/rapor", label: "Cetak E-Rapor", icon: FileText, roles: ["admin", "wali_kelas", "guru_mapel"] },
+      { href: "/nilai", label: "Input nilai mapel", icon: ClipboardEdit, roles: ["admin", "wali_kelas", "guru_mapel"] },
+      { href: "/wali-kelas", label: "Wali kelas dan P5", icon: BookOpenCheck, roles: ["admin", "wali_kelas"] },
+      { href: "/leger", label: "Leger nilai kelas", icon: Table2, roles: ["admin", "wali_kelas", "guru_mapel"] },
+      { href: "/rapor", label: "Cetak e-Rapor", icon: FileText, roles: ["admin", "wali_kelas", "guru_mapel"] },
     ],
   },
   {
-    label: "Data Akademik",
+    label: "Data akademik",
     items: [
-      { href: "/siswa", label: "Data Siswa", icon: Users, roles: ["admin", "wali_kelas", "guru_mapel"] },
-      { href: "/kelas", label: "Kelas & Mapel", icon: SchoolIcon, roles: ["admin", "wali_kelas", "guru_mapel"] },
-      { href: "/kurikulum", label: "Kurikulum Adaptif", icon: Sliders, roles: ["admin", "wali_kelas", "guru_mapel"] },
+      { href: "/siswa", label: "Data siswa", icon: Users, roles: ["admin", "wali_kelas", "guru_mapel"] },
+      { href: "/kelas", label: "Kelas dan mapel", icon: SchoolIcon, roles: ["admin", "wali_kelas", "guru_mapel"] },
+      { href: "/kurikulum", label: "Kurikulum adaptif", icon: Sliders, roles: ["admin", "wali_kelas", "guru_mapel"] },
     ],
   },
   {
     label: "Administrasi",
     items: [
-      { href: "/pengaturan", label: "Pengaturan & SQLite", icon: Settings, roles: ["admin"] },
+      { href: "/pengaturan", label: "Pengaturan dan SQLite", icon: Settings, roles: ["admin"] },
     ],
   },
 ];
 
 export function JenjangBadge({ jenjang }: { jenjang: string }) {
   const styles: Record<string, string> = {
-    SD: "bg-rose-50 text-rose-700 border-rose-200",
-    SMP: "bg-blue-50 text-blue-700 border-blue-200",
-    SMA: "bg-indigo-50 text-indigo-700 border-indigo-200",
+    SD: "bg-mark text-mark-ink",
+    SMP: "bg-field text-field-ink",
+    SMA: "bg-ink text-paper",
   };
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 text-xs font-semibold rounded-md border ${
-        styles[jenjang] || "bg-slate-100 text-slate-700 border-slate-200"
+      className={`inline-flex items-center px-2 py-0.5 text-xs font-semibold whitespace-nowrap ${
+        styles[jenjang] || "bg-paper-3 text-ink"
       }`}
     >
       {jenjang}
@@ -115,71 +114,64 @@ export default function AppShell({ children, title, subtitle, actions }: AppShel
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center animate-pulse">
-            <GraduationCap className="w-6 h-6" />
-          </div>
-          <p className="text-sm font-medium text-slate-500">Memuat E-Rapor Nusantara...</p>
+      <div className="min-h-screen flex items-center justify-center bg-paper">
+        <div className="flex items-center gap-3">
+          <div className="hm-wordmark-mark" aria-hidden="true" />
+          <p className="text-sm font-medium text-muted">Memuat E-Rapor Nusantara…</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex bg-slate-50">
+    <div className="min-h-screen flex bg-paper text-ink">
       {/* Mobile overlay */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 bg-slate-900/50 z-40 lg:hidden no-print"
+          className="fixed inset-0 bg-ink/50 z-40 lg:hidden no-print"
           onClick={() => setMobileOpen(false)}
         />
       )}
 
-      {/* Sidebar */}
+      {/* Left Swiss Index Rail */}
       <aside
-        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-68 bg-slate-900 text-slate-100 flex flex-col transition-transform duration-200 no-print ${
+        className={`fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-paper-2 text-ink border-r border-rule flex flex-col transition-transform duration-200 no-print ${
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
-        <div className="p-5 border-b border-slate-800 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-900/40 shrink-0">
-              <GraduationCap className="w-6 h-6 text-white" />
-            </div>
-            <div className="min-w-0">
-              <h1 className="font-bold text-base tracking-tight text-white leading-tight">
-                E-Rapor Nusantara
-              </h1>
-              <p className="text-[11px] text-emerald-300 font-medium truncate">
-                SD • SMP • SMA Adaptif
-              </p>
-            </div>
+        <div className="p-5 flex items-center justify-between border-b border-rule">
+          <Link href="/" className="hm-wordmark" aria-label="Beranda E-Rapor Nusantara">
+            <span className="hm-wordmark-mark" aria-hidden="true" />
+            <span className="flex flex-col">
+              <span className="font-bold text-ink">E-Rapor</span>
+              <span className="font-normal text-ink-2">Nusantara</span>
+            </span>
           </Link>
           <button
+            type="button"
             onClick={() => setMobileOpen(false)}
-            className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800"
-            aria-label="Tutup menu"
+            className="lg:hidden p-2 text-ink hover:text-mark transition-colors"
+            aria-label="Tutup menu navigasi"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
-        {/* School summary chip */}
+        {/* School context block */}
         {school && (
-          <div className="mx-4 mt-4 p-3 rounded-xl bg-slate-800/70 border border-slate-700/70">
-            <p className="text-xs font-semibold text-white truncate">{school.name}</p>
-            <div className="mt-1 flex items-center justify-between text-[11px] text-slate-400">
+          <div className="px-5 py-4 border-b border-rule bg-paper">
+            <p className="text-sm font-semibold text-ink truncate">{school.name}</p>
+            <div className="mt-1 flex items-center justify-between text-xs text-muted num">
               <span>TA {school.academic_year}</span>
-              <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-medium">
-                Sem {school.semester === 1 ? "Ganjil" : "Genap"}
+              <span className="font-medium text-ink">
+                Semester {school.semester === 1 ? "Ganjil" : "Genap"}
               </span>
             </div>
           </div>
         )}
 
-        {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+        {/* Navigation links */}
+        <nav className="flex-1 overflow-y-auto px-3 py-5 space-y-6" aria-label="Navigasi utama">
           {NAV_GROUPS.map((group) => {
             const visibleItems = group.items.filter((it) =>
               user ? it.roles.includes(user.role) : false
@@ -187,7 +179,7 @@ export default function AppShell({ children, title, subtitle, actions }: AppShel
             if (visibleItems.length === 0) return null;
             return (
               <div key={group.label}>
-                <p className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <p className="px-3 mb-2 text-xs font-medium text-muted">
                   {group.label}
                 </p>
                 <div className="space-y-0.5">
@@ -202,13 +194,13 @@ export default function AppShell({ children, title, subtitle, actions }: AppShel
                         key={item.href}
                         href={item.href}
                         onClick={() => setMobileOpen(false)}
-                        className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                        className={`flex items-center gap-3 px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
                           isActive
-                            ? "bg-emerald-600 text-white shadow-sm"
-                            : "text-slate-300 hover:bg-slate-800 hover:text-white"
+                            ? "bg-ink text-paper"
+                            : "text-ink-2 hover:bg-paper-3 hover:text-mark"
                         }`}
                       >
-                        <Icon className="w-4 h-4 shrink-0" />
+                        <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
                         <span>{item.label}</span>
                       </Link>
                     );
@@ -219,26 +211,28 @@ export default function AppShell({ children, title, subtitle, actions }: AppShel
           })}
         </nav>
 
-        {/* Footer: User & SQLite Badge */}
-        <div className="p-4 border-t border-slate-800 space-y-3">
-          <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-800/60 text-[11px] text-slate-300">
-            <Database className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-            <span className="truncate">Database: SQLite Engine</span>
+        {/* Footer: SQLite indicator & User */}
+        <div className="p-4 border-t border-rule bg-paper space-y-3">
+          <div className="flex items-center gap-2 text-xs text-muted">
+            <Database className="w-3.5 h-3.5 text-field shrink-0" aria-hidden="true" />
+            <span className="truncate">SQLite Engine aktif</span>
           </div>
           {user && (
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center justify-between gap-2 pt-2 border-t border-rule">
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-white truncate">{user.name}</p>
-                <p className="text-[11px] text-slate-400 truncate">
+                <p className="text-xs font-semibold text-ink truncate">{user.name}</p>
+                <p className="text-xs text-muted truncate">
                   {ROLE_LABELS[user.role] || user.role}
                 </p>
               </div>
               <button
+                type="button"
                 onClick={handleLogout}
-                title="Keluar"
-                className="p-2 rounded-lg text-slate-400 hover:text-rose-300 hover:bg-slate-800 transition-colors"
+                title="Keluar dari akun"
+                aria-label="Keluar dari akun"
+                className="p-2 text-ink-2 hover:text-mark transition-colors shrink-0"
               >
-                <LogOut className="w-4 h-4" />
+                <LogOut className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
           )}
@@ -246,34 +240,35 @@ export default function AppShell({ children, title, subtitle, actions }: AppShel
       </aside>
 
       {/* Main content area */}
-      <div className="flex-1 flex flex-col min-w-0">
-        {/* Top bar */}
-        <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-4 no-print">
-          <div className="flex items-center justify-between gap-4">
+      <div className="flex-1 flex flex-col min-w-0 bg-paper">
+        {/* Solid paper top bar (no glass blur) */}
+        <header className="sticky top-0 z-30 bg-paper border-b border-rule px-4 sm:px-6 lg:px-8 py-4 no-print">
+          <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
               <button
+                type="button"
                 onClick={() => setMobileOpen(true)}
-                className="lg:hidden p-2 -ml-2 rounded-lg text-slate-600 hover:bg-slate-100"
-                aria-label="Buka menu"
+                className="lg:hidden p-2 -ml-2 text-ink hover:text-mark transition-colors"
+                aria-label="Buka menu navigasi"
               >
-                <Menu className="w-5 h-5" />
+                <Menu className="w-5 h-5" aria-hidden="true" />
               </button>
               <div className="min-w-0">
                 {title && (
-                  <h2 className="text-lg sm:text-xl font-bold text-slate-900 truncate">
+                  <h1 className="text-xl sm:text-2xl font-display font-bold text-ink leading-tight max-w-none">
                     {title}
-                  </h2>
+                  </h1>
                 )}
                 {subtitle && (
-                  <p className="text-xs sm:text-sm text-slate-500 truncate">{subtitle}</p>
+                  <p className="text-sm text-muted mt-0.5 max-w-none">{subtitle}</p>
                 )}
               </div>
             </div>
-            {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
+            {actions && <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>}
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
           {children}
         </main>
       </div>

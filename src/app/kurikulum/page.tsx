@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Plus, Save, Trash2, CheckCircle2, AlertCircle, Sliders, Layers } from "lucide-react";
+import { Plus, Save, Trash2 } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import type { Curriculum, CurriculumComponent, GradingScaleItem } from "@/lib/types";
 
@@ -24,7 +24,6 @@ export default function KurikulumPage() {
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; msg: string } | null>(null);
 
-  // Form state
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
   const [type, setType] = useState<"merdeka" | "k13" | "custom">("custom");
@@ -161,414 +160,422 @@ export default function KurikulumPage() {
 
   return (
     <AppShell
-      title="Kurikulum Adaptif"
-      subtitle="Sesuaikan komponen penilaian, bobot persentase, KKM/KKTP, predikat, P5 & sikap untuk SD hingga SMA"
+      title="Kurikulum adaptif"
+      subtitle="Sesuaikan komponen penilaian, bobot persentase, KKM atau KKTP, predikat, P5, dan sikap untuk SD hingga SMA"
       actions={
         isAdmin && (
-          <button
-            onClick={startNewCurriculum}
-            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm"
-          >
-            <Plus className="w-4 h-4" />
-            Buat Kurikulum Baru
+          <button type="button" onClick={startNewCurriculum} className="hm-btn-primary">
+            <Plus className="w-4 h-4" aria-hidden="true" />
+            Buat kurikulum baru
           </button>
         )
       }
     >
-      <div className="grid lg:grid-cols-12 gap-6">
-        {/* Curriculum List */}
+      <div className="grid lg:grid-cols-12 gap-8 items-start">
+        {/* Curriculum Index List */}
         <div className="lg:col-span-4 space-y-3">
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">
-            Daftar Template Kurikulum ({curricula.length})
-          </p>
+          <h2 className="font-display text-base font-bold text-ink">
+            Daftar template kurikulum ({curricula.length})
+          </h2>
           {loading ? (
-            <div className="h-40 bg-white rounded-2xl border border-slate-200 animate-pulse" />
+            <div className="h-40 bg-paper-2 motion-safe:animate-pulse" />
           ) : (
-            curricula.map((c) => {
-              const active = selectedId === c.id;
-              return (
-                <button
-                  key={c.id}
-                  onClick={() => selectCurriculum(c)}
-                  className={`w-full text-left p-4 rounded-2xl border transition-all ${
-                    active
-                      ? "bg-emerald-50/70 border-emerald-400 shadow-sm"
-                      : "bg-white border-slate-200 hover:border-slate-300"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-sm text-slate-900">{c.name}</span>
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-900 text-white">
-                      {c.code}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-500 mt-1.5 line-clamp-2">{c.description}</p>
-                  <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[11px]">
-                    <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 font-medium">
-                      {c.components.length} Komponen
-                    </span>
-                    <span className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 font-medium">
-                      KKM {c.kkm_default}
-                    </span>
-                    {c.show_p5 && (
-                      <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-semibold">
-                        P5
+            <div className="divide-y divide-rule border-t-2 border-b border-ink">
+              {curricula.map((c) => {
+                const active = selectedId === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => selectCurriculum(c)}
+                    className={`w-full text-left p-4 transition-colors ${
+                      active ? "bg-field text-field-ink" : "bg-paper hover:bg-paper-2 text-ink"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-display font-bold text-sm">{c.name}</span>
+                      <span
+                        className={`text-xs font-semibold px-2 py-0.5 whitespace-nowrap ${
+                          active ? "bg-paper text-ink" : "bg-paper-2 text-ink"
+                        }`}
+                      >
+                        {c.code}
                       </span>
-                    )}
-                    {c.show_attitude && (
-                      <span className="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 font-semibold">
-                        Sikap KI-1/2
-                      </span>
-                    )}
-                    <span className="ml-auto text-slate-400">{c.class_count || 0} kelas</span>
-                  </div>
-                </button>
-              );
-            })
+                    </div>
+                    <p
+                      className={`text-xs mt-1.5 line-clamp-2 ${
+                        active ? "text-field-ink/85" : "text-muted"
+                      }`}
+                    >
+                      {c.description}
+                    </p>
+                    <div
+                      className={`mt-2.5 flex flex-wrap items-center gap-3 text-xs num ${
+                        active ? "text-field-ink/90" : "text-muted"
+                      }`}
+                    >
+                      <span className="whitespace-nowrap">{c.components.length} komponen</span>
+                      <span className="whitespace-nowrap">KKM {c.kkm_default}</span>
+                      <span className="ml-auto whitespace-nowrap">{c.class_count || 0} kelas</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           )}
         </div>
 
         {/* Editor */}
-        <div className="lg:col-span-8">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
-              <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-emerald-50 text-emerald-700">
-                  <Sliders className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-slate-900">
-                    {selectedId === "new" ? "Buat Template Kurikulum Baru" : `Detail Kurikulum: ${name}`}
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    {isAdmin
-                      ? "Perubahan bobot dan skala predikat akan otomatis diterapkan saat guru menginput nilai."
-                      : "Mode baca saja (hubungi Admin Sekolah untuk mengubah struktur kurikulum)."}
-                  </p>
-                </div>
-              </div>
-              {isAdmin && typeof selectedId === "number" && (
-                <button
-                  onClick={() => handleDelete(selectedId)}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-1"
-                >
-                  <Trash2 className="w-3.5 h-3.5" /> Hapus
-                </button>
-              )}
-            </div>
-
-            {feedback && (
-              <div
-                className={`p-3 rounded-xl text-sm font-medium flex items-center gap-2 ${
-                  feedback.type === "ok"
-                    ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                    : "bg-rose-50 text-rose-800 border border-rose-200"
-                }`}
-              >
-                {feedback.type === "ok" ? (
-                  <CheckCircle2 className="w-4 h-4 shrink-0" />
-                ) : (
-                  <AlertCircle className="w-4 h-4 shrink-0" />
-                )}
-                {feedback.msg}
-              </div>
-            )}
-
-            {/* Metadata */}
-            <div className="grid sm:grid-cols-3 gap-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Kode Kurikulum</label>
-                <input
-                  value={code}
-                  disabled={!isAdmin || selectedId !== "new"}
-                  onChange={(e) => setCode(e.target.value)}
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 disabled:bg-slate-50 font-mono"
-                />
-              </div>
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Nama Kurikulum</label>
-                <input
-                  value={name}
-                  disabled={!isAdmin}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 disabled:bg-slate-50"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Mode Rapor</label>
-                <select
-                  value={type}
-                  disabled={!isAdmin}
-                  onChange={(e) => setType(e.target.value as "merdeka" | "k13" | "custom")}
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 disabled:bg-slate-50"
-                >
-                  <option value="merdeka">Kurikulum Merdeka (Nilai Akhir + CP/TP)</option>
-                  <option value="k13">Kurikulum 2013 (KI-3 Pengetahuan + KI-4 Keterampilan)</option>
-                  <option value="custom">Kustom Fleksibel</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">KKM / KKTP Default</label>
-                <input
-                  type="number"
-                  min={0}
-                  max={100}
-                  value={kkmDefault}
-                  disabled={!isAdmin}
-                  onChange={(e) => setKkmDefault(Number(e.target.value))}
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 disabled:bg-slate-50 font-mono"
-                />
-              </div>
-              <div className="flex items-end gap-4 pb-1">
-                <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={showP5}
-                    disabled={!isAdmin}
-                    onChange={(e) => setShowP5(e.target.checked)}
-                    className="rounded text-emerald-600"
-                  />
-                  Tampilkan Projek P5
-                </label>
-                <label className="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={showAttitude}
-                    disabled={!isAdmin}
-                    onChange={(e) => setShowAttitude(e.target.checked)}
-                    className="rounded text-emerald-600"
-                  />
-                  Sikap KI-1 &amp; KI-2
-                </label>
-              </div>
-            </div>
-
+        <div className="lg:col-span-8 space-y-6">
+          <div className="pb-4 border-b-2 border-ink flex flex-wrap items-center justify-between gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Deskripsi Kurikulum</label>
-              <textarea
-                rows={2}
-                value={description}
-                disabled={!isAdmin}
-                onChange={(e) => setDescription(e.target.value)}
-                className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 disabled:bg-slate-50"
-              />
+              <h2 className="font-display text-xl font-bold text-ink">
+                {selectedId === "new" ? "Template kurikulum baru" : name}
+              </h2>
+              <p className="text-sm text-muted mt-0.5">
+                {isAdmin
+                  ? "Perubahan bobot dan skala predikat otomatis diterapkan di buku nilai guru."
+                  : "Mode baca saja. Hubungi Admin Sekolah untuk mengubah struktur kurikulum."}
+              </p>
             </div>
-
-            {/* Assessment Components */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-emerald-600" />
-                  <h4 className="text-sm font-bold text-slate-900">Komponen &amp; Bobot Penilaian</h4>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span
-                    className={`text-xs font-mono font-bold px-2.5 py-1 rounded-lg ${
-                      Math.abs(totalWeight - 100) < 0.01
-                        ? "bg-emerald-50 text-emerald-700"
-                        : "bg-rose-50 text-rose-700"
-                    }`}
-                  >
-                    Total Bobot: {totalWeight}%
-                  </span>
-                  {isAdmin && (
-                    <button
-                      type="button"
-                      onClick={addComponent}
-                      className="px-2.5 py-1 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700"
-                    >
-                      + Komponen
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                {components.map((comp, idx) => (
-                  <div
-                    key={idx}
-                    className="grid grid-cols-12 gap-2 items-center p-2.5 rounded-xl bg-slate-50 border border-slate-200"
-                  >
-                    <div className="col-span-4">
-                      <input
-                        value={comp.label}
-                        disabled={!isAdmin}
-                        placeholder="Nama Komponen"
-                        onChange={(e) => {
-                          const next = [...components];
-                          next[idx] = { ...next[idx], label: e.target.value };
-                          setComponents(next);
-                        }}
-                        className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white"
-                      />
-                    </div>
-                    <div className="col-span-2">
-                      <input
-                        value={comp.shortLabel}
-                        disabled={!isAdmin}
-                        placeholder="Singkatan"
-                        onChange={(e) => {
-                          const next = [...components];
-                          next[idx] = { ...next[idx], shortLabel: e.target.value };
-                          setComponents(next);
-                        }}
-                        className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white"
-                      />
-                    </div>
-                    <div className="col-span-3">
-                      <select
-                        value={comp.category}
-                        disabled={!isAdmin}
-                        onChange={(e) => {
-                          const next = [...components];
-                          next[idx] = {
-                            ...next[idx],
-                            category: e.target.value as CurriculumComponent["category"],
-                          };
-                          setComponents(next);
-                        }}
-                        className="w-full px-2 py-1.5 text-xs rounded-lg border border-slate-300 bg-white"
-                      >
-                        <option value="umum">Umum / Merdeka</option>
-                        <option value="pengetahuan">Pengetahuan (KI-3)</option>
-                        <option value="keterampilan">Keterampilan (KI-4)</option>
-                      </select>
-                    </div>
-                    <div className="col-span-2">
-                      <div className="relative">
-                        <input
-                          type="number"
-                          min={0}
-                          max={100}
-                          value={comp.weight}
-                          disabled={!isAdmin}
-                          onChange={(e) => {
-                            const next = [...components];
-                            next[idx] = { ...next[idx], weight: Number(e.target.value) };
-                            setComponents(next);
-                          }}
-                          className="w-full pl-2.5 pr-6 py-1.5 text-xs font-mono rounded-lg border border-slate-300 bg-white"
-                        />
-                        <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-slate-400">%</span>
-                      </div>
-                    </div>
-                    <div className="col-span-1 flex justify-end">
-                      {isAdmin && components.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() => setComponents(components.filter((_, i) => i !== idx))}
-                          className="p-1.5 text-slate-400 hover:text-rose-600"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Grading Scale */}
-            <div className="space-y-2.5">
-              <h4 className="text-sm font-bold text-slate-900">Skala Predikat &amp; Awalan Deskripsi</h4>
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs border-collapse">
-                  <thead>
-                    <tr className="border-b border-slate-200 text-slate-500 text-left">
-                      <th className="py-2 pr-2 w-16">Predikat</th>
-                      <th className="py-2 px-2 w-20">Min</th>
-                      <th className="py-2 px-2 w-20">Max</th>
-                      <th className="py-2 px-2 w-32">Sebutan</th>
-                      <th className="py-2 pl-2">Awalan Narasi Capaian</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {gradingScale.map((sc, idx) => (
-                      <tr key={idx}>
-                        <td className="py-2 pr-2">
-                          <input
-                            value={sc.grade}
-                            disabled={!isAdmin}
-                            onChange={(e) => {
-                              const next = [...gradingScale];
-                              next[idx] = { ...next[idx], grade: e.target.value };
-                              setGradingScale(next);
-                            }}
-                            className="w-full px-2 py-1 font-bold font-mono text-center rounded-lg border border-slate-300"
-                          />
-                        </td>
-                        <td className="py-2 px-2">
-                          <input
-                            type="number"
-                            step="0.1"
-                            value={sc.min}
-                            disabled={!isAdmin}
-                            onChange={(e) => {
-                              const next = [...gradingScale];
-                              next[idx] = { ...next[idx], min: Number(e.target.value) };
-                              setGradingScale(next);
-                            }}
-                            className="w-full px-2 py-1 font-mono rounded-lg border border-slate-300"
-                          />
-                        </td>
-                        <td className="py-2 px-2">
-                          <input
-                            type="number"
-                            step="0.1"
-                            value={sc.max}
-                            disabled={!isAdmin}
-                            onChange={(e) => {
-                              const next = [...gradingScale];
-                              next[idx] = { ...next[idx], max: Number(e.target.value) };
-                              setGradingScale(next);
-                            }}
-                            className="w-full px-2 py-1 font-mono rounded-lg border border-slate-300"
-                          />
-                        </td>
-                        <td className="py-2 px-2">
-                          <input
-                            value={sc.label}
-                            disabled={!isAdmin}
-                            onChange={(e) => {
-                              const next = [...gradingScale];
-                              next[idx] = { ...next[idx], label: e.target.value };
-                              setGradingScale(next);
-                            }}
-                            className="w-full px-2 py-1 rounded-lg border border-slate-300"
-                          />
-                        </td>
-                        <td className="py-2 pl-2">
-                          <input
-                            value={sc.prefixHigh}
-                            disabled={!isAdmin}
-                            onChange={(e) => {
-                              const next = [...gradingScale];
-                              next[idx] = { ...next[idx], prefixHigh: e.target.value };
-                              setGradingScale(next);
-                            }}
-                            className="w-full px-2 py-1 rounded-lg border border-slate-300"
-                          />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {isAdmin && (
-              <div className="pt-4 border-t border-slate-100 flex justify-end">
-                <button
-                  onClick={handleSave}
-                  disabled={saving}
-                  className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-sm font-semibold flex items-center gap-2 shadow-sm"
-                >
-                  <Save className="w-4 h-4" />
-                  {saving ? "Menyimpan..." : "Simpan Kurikulum"}
-                </button>
-              </div>
+            {isAdmin && typeof selectedId === "number" && (
+              <button
+                type="button"
+                onClick={() => handleDelete(selectedId)}
+                className="hm-btn-ghost text-error"
+              >
+                <Trash2 className="w-4 h-4" aria-hidden="true" />
+                Hapus
+              </button>
             )}
           </div>
+
+          {feedback && (
+            <div
+              role="status"
+              className={`p-3.5 text-sm font-medium border-l-4 ${
+                feedback.type === "ok"
+                  ? "bg-paper-2 border-field text-ink"
+                  : "bg-mark text-mark-ink border-ink"
+              }`}
+            >
+              {feedback.msg}
+            </div>
+          )}
+
+          {/* Metadata */}
+          <div className="grid sm:grid-cols-3 gap-4">
+            <div className="space-y-1">
+              <label htmlFor="cur-code" className="block text-xs font-semibold text-ink">
+                Kode kurikulum
+              </label>
+              <input
+                id="cur-code"
+                value={code}
+                disabled={!isAdmin || selectedId !== "new"}
+                onChange={(e) => setCode(e.target.value)}
+                className="hm-input num"
+              />
+            </div>
+            <div className="sm:col-span-2 space-y-1">
+              <label htmlFor="cur-name" className="block text-xs font-semibold text-ink">
+                Nama kurikulum
+              </label>
+              <input
+                id="cur-name"
+                value={name}
+                disabled={!isAdmin}
+                onChange={(e) => setName(e.target.value)}
+                className="hm-input"
+              />
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="cur-type" className="block text-xs font-semibold text-ink">
+                Mode rapor
+              </label>
+              <select
+                id="cur-type"
+                value={type}
+                disabled={!isAdmin}
+                onChange={(e) => setType(e.target.value as "merdeka" | "k13" | "custom")}
+                className="hm-select"
+              >
+                <option value="merdeka">Kurikulum Merdeka (Nilai akhir dan CP/TP)</option>
+                <option value="k13">Kurikulum 2013 (KI-3 Pengetahuan dan KI-4 Keterampilan)</option>
+                <option value="custom">Kustom fleksibel</option>
+              </select>
+            </div>
+            <div className="space-y-1">
+              <label htmlFor="cur-kkm" className="block text-xs font-semibold text-ink">
+                KKM atau KKTP default
+              </label>
+              <input
+                id="cur-kkm"
+                type="number"
+                min={0}
+                max={100}
+                value={kkmDefault}
+                disabled={!isAdmin}
+                onChange={(e) => setKkmDefault(Number(e.target.value))}
+                className="hm-input num"
+              />
+            </div>
+            <div className="flex flex-wrap items-end gap-4 pb-2">
+              <label className="flex items-center gap-2 text-xs font-medium text-ink cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={showP5}
+                  disabled={!isAdmin}
+                  onChange={(e) => setShowP5(e.target.checked)}
+                />
+                Tampilkan Projek P5
+              </label>
+              <label className="flex items-center gap-2 text-xs font-medium text-ink cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={showAttitude}
+                  disabled={!isAdmin}
+                  onChange={(e) => setShowAttitude(e.target.checked)}
+                />
+                Sikap KI-1 dan KI-2
+              </label>
+            </div>
+          </div>
+
+          <div className="space-y-1">
+            <label htmlFor="cur-desc" className="block text-xs font-semibold text-ink">
+              Deskripsi kurikulum
+            </label>
+            <textarea
+              id="cur-desc"
+              rows={2}
+              value={description}
+              disabled={!isAdmin}
+              onChange={(e) => setDescription(e.target.value)}
+              className="hm-textarea"
+            />
+          </div>
+
+          {/* Assessment Components */}
+          <div className="space-y-3 pt-2">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h3 className="font-display text-base font-bold text-ink">
+                Komponen dan bobot penilaian
+              </h3>
+              <div className="flex items-center gap-3">
+                <span
+                  className={`text-xs font-semibold px-2.5 py-1 num ${
+                    Math.abs(totalWeight - 100) < 0.01
+                      ? "bg-paper-2 text-ink"
+                      : "bg-mark text-mark-ink"
+                  }`}
+                >
+                  Total bobot: {totalWeight}%
+                </span>
+                {isAdmin && (
+                  <button type="button" onClick={addComponent} className="hm-btn-secondary min-h-[34px] px-3 text-xs">
+                    Tambah komponen
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              {components.map((comp, idx) => (
+                <div
+                  key={idx}
+                  className="grid grid-cols-12 gap-2 items-center p-3 hm-well"
+                >
+                  <div className="col-span-4">
+                    <input
+                      value={comp.label}
+                      disabled={!isAdmin}
+                      aria-label="Nama komponen"
+                      placeholder="Nama komponen"
+                      onChange={(e) => {
+                        const next = [...components];
+                        next[idx] = { ...next[idx], label: e.target.value };
+                        setComponents(next);
+                      }}
+                      className="hm-input"
+                    />
+                  </div>
+                  <div className="col-span-2">
+                    <input
+                      value={comp.shortLabel}
+                      disabled={!isAdmin}
+                      aria-label="Singkatan komponen"
+                      placeholder="Singkatan"
+                      onChange={(e) => {
+                        const next = [...components];
+                        next[idx] = { ...next[idx], shortLabel: e.target.value };
+                        setComponents(next);
+                      }}
+                      className="hm-input"
+                    />
+                  </div>
+                  <div className="col-span-3">
+                    <select
+                      value={comp.category}
+                      disabled={!isAdmin}
+                      aria-label="Kategori komponen"
+                      onChange={(e) => {
+                        const next = [...components];
+                        next[idx] = {
+                          ...next[idx],
+                          category: e.target.value as CurriculumComponent["category"],
+                        };
+                        setComponents(next);
+                      }}
+                      className="hm-select"
+                    >
+                      <option value="umum">Umum atau Merdeka</option>
+                      <option value="pengetahuan">Pengetahuan (KI-3)</option>
+                      <option value="keterampilan">Keterampilan (KI-4)</option>
+                    </select>
+                  </div>
+                  <div className="col-span-2 relative">
+                    <input
+                      type="number"
+                      min={0}
+                      max={100}
+                      aria-label="Bobot persen"
+                      value={comp.weight}
+                      disabled={!isAdmin}
+                      onChange={(e) => {
+                        const next = [...components];
+                        next[idx] = { ...next[idx], weight: Number(e.target.value) };
+                        setComponents(next);
+                      }}
+                      className="hm-input num pr-6"
+                    />
+                    <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-muted">%</span>
+                  </div>
+                  <div className="col-span-1 flex justify-end">
+                    {isAdmin && components.length > 1 && (
+                      <button
+                        type="button"
+                        aria-label="Hapus komponen"
+                        onClick={() => setComponents(components.filter((_, i) => i !== idx))}
+                        className="p-2 text-muted hover:text-mark transition-colors"
+                      >
+                        <Trash2 className="w-4 h-4" aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Grading Scale */}
+          <div className="space-y-3 pt-2">
+            <h3 className="font-display text-base font-bold text-ink">
+              Skala predikat dan awalan deskripsi
+            </h3>
+            <div className="overflow-x-auto">
+              <table className="hm-table">
+                <thead>
+                  <tr>
+                    <th className="w-16">Predikat</th>
+                    <th className="w-20">Min</th>
+                    <th className="w-20">Maks</th>
+                    <th className="w-36">Sebutan</th>
+                    <th>Awalan narasi capaian</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {gradingScale.map((sc, idx) => (
+                    <tr key={idx}>
+                      <td>
+                        <input
+                          value={sc.grade}
+                          disabled={!isAdmin}
+                          aria-label={`Predikat baris ${idx + 1}`}
+                          onChange={(e) => {
+                            const next = [...gradingScale];
+                            next[idx] = { ...next[idx], grade: e.target.value };
+                            setGradingScale(next);
+                          }}
+                          className="hm-input text-center font-bold"
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="number"
+                          step="0.1"
+                          value={sc.min}
+                          disabled={!isAdmin}
+                          aria-label={`Nilai minimum ${sc.grade}`}
+                          onChange={(e) => {
+                            const next = [...gradingScale];
+                            next[idx] = { ...next[idx], min: Number(e.target.value) };
+                            setGradingScale(next);
+                          }}
+                          className="hm-input num"
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="number"
+                          step="0.1"
+                          value={sc.max}
+                          disabled={!isAdmin}
+                          aria-label={`Nilai maksimum ${sc.grade}`}
+                          onChange={(e) => {
+                            const next = [...gradingScale];
+                            next[idx] = { ...next[idx], max: Number(e.target.value) };
+                            setGradingScale(next);
+                          }}
+                          className="hm-input num"
+                        />
+                      </td>
+                      <td>
+                        <input
+                          value={sc.label}
+                          disabled={!isAdmin}
+                          aria-label={`Sebutan ${sc.grade}`}
+                          onChange={(e) => {
+                            const next = [...gradingScale];
+                            next[idx] = { ...next[idx], label: e.target.value };
+                            setGradingScale(next);
+                          }}
+                          className="hm-input"
+                        />
+                      </td>
+                      <td>
+                        <input
+                          value={sc.prefixHigh}
+                          disabled={!isAdmin}
+                          aria-label={`Awalan narasi ${sc.grade}`}
+                          onChange={(e) => {
+                            const next = [...gradingScale];
+                            next[idx] = { ...next[idx], prefixHigh: e.target.value };
+                            setGradingScale(next);
+                          }}
+                          className="hm-input"
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {isAdmin && (
+            <div className="pt-4 flex justify-end">
+              <button
+                type="button"
+                onClick={handleSave}
+                disabled={saving}
+                className="hm-btn-primary"
+              >
+                <Save className="w-4 h-4" aria-hidden="true" />
+                {saving ? "Menyimpan…" : "Simpan kurikulum"}
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </AppShell>

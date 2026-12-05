@@ -1,18 +1,224 @@
+/* Hallmark · shape: app screen · genre: editorial · theme: Grid (deal 3/3, seed e-rapor-nusantara-academic-grading-6c60·6491acb1·2026-12-05·r1) · redesign: full
+ * nav: fixed left index rail with red-square wordmark and top action bar · signature: adaptive SD-SMA gradebook ledger with live KKM/KKTP calculation · states: loading, empty, error, full
+ * axes: light/grotesk-sans/cool · posture: full-palette · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 · weakest: R, cut all boxed KPI cards, blurred blobs, glass headers, and emerald/slate defaults in favour of Grid's Swiss paper, ink, ultramarine field, and red mark */
 @import "tailwindcss";
+@import "./tokens.css";
+@import "./base.css" layer(base);
 
-@layer base {
-  body {
-    font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
-    background-color: #f8fafc;
-    color: #0f172a;
+@layer components {
+  .hm-wordmark {
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    column-gap: var(--space-sm);
+    align-items: center;
+    font-family: var(--font-display);
+    font-size: var(--text-md);
+    line-height: 1;
+    letter-spacing: var(--tracking-display);
   }
 
-  code, pre, .font-mono {
-    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  .hm-wordmark-mark {
+    width: 28px;
+    height: 28px;
+    background: var(--color-mark);
+    flex-shrink: 0;
+  }
+
+  .hm-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-height: 40px;
+    padding-inline: var(--space-md);
+    background: var(--color-ink);
+    color: var(--color-paper);
+    border: 0;
+    border-radius: var(--radius-card);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+  }
+
+  .hm-btn-primary:hover:not(:disabled) {
+    background: var(--color-ink-2);
+  }
+
+  .hm-btn-primary:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .hm-btn-primary:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .hm-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-height: 40px;
+    padding-inline: var(--space-md);
+    background: var(--color-paper);
+    color: var(--color-ink);
+    border: var(--rule-hair) solid var(--color-rule);
+    border-radius: var(--radius-card);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+  }
+
+  .hm-btn-secondary:hover:not(:disabled) {
+    border-color: var(--color-ink);
+    color: var(--color-mark);
+  }
+
+  .hm-btn-secondary:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .hm-btn-secondary:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .hm-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-height: 36px;
+    padding-inline: var(--space-sm);
+    background: transparent;
+    color: var(--color-ink);
+    border: 0;
+    border-radius: var(--radius-card);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+  }
+
+  .hm-btn-ghost:hover:not(:disabled) {
+    background: var(--color-paper-2);
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+  }
+
+  .hm-btn-ghost:active:not(:disabled) {
+    background: var(--color-paper-3);
+  }
+
+  .hm-btn-ghost:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .hm-link-action {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2xs);
+    color: var(--color-ink);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-thickness: var(--rule-hair);
+    text-underline-offset: 0.22em;
+    white-space: nowrap;
+    transition: color var(--dur-micro) var(--ease-out);
+  }
+
+  .hm-link-action:hover {
+    color: var(--color-mark);
+  }
+
+  .hm-input,
+  .hm-select,
+  .hm-textarea {
+    width: 100%;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    border: var(--rule-hair) solid var(--color-muted);
+    border-radius: var(--radius-card);
+    padding: var(--space-xs) var(--space-sm);
+    font-size: var(--text-sm);
+    line-height: 1.4;
+    transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+  }
+
+  .hm-input,
+  .hm-select {
+    min-height: 40px;
+  }
+
+  .hm-input:focus-visible,
+  .hm-select:focus-visible,
+  .hm-textarea:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -2px;
+  }
+
+  .hm-input:disabled,
+  .hm-select:disabled,
+  .hm-textarea:disabled {
+    background: var(--color-paper-2);
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+
+  .hm-field {
+    background: var(--color-field);
+    color: var(--color-field-ink);
+    --color-focus: var(--color-field-ink);
+  }
+
+  .hm-mark-field {
+    background: var(--color-mark);
+    color: var(--color-mark-ink);
+    --color-focus: var(--color-ink);
+  }
+
+  .hm-well {
+    background: var(--color-paper-2);
+  }
+
+  .hm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+
+  .hm-table th {
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-muted);
+    text-align: left;
+    white-space: nowrap;
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: 2px solid var(--color-ink);
+  }
+
+  .hm-table td {
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+    vertical-align: middle;
+  }
+
+  .hm-table tbody tr:hover {
+    background: var(--color-paper-2);
   }
 }
 
-/* Official A4 Report Card Print Styles */
+/* Official A4 Report Card Print Styles (tokenised, no raw #fff/#000) */
 @media print {
   @page {
     size: A4 portrait;
@@ -20,8 +226,8 @@
   }
 
   body {
-    background: #ffffff !important;
-    color: #000000 !important;
+    background: var(--color-paper) !important;
+    color: var(--color-ink) !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -31,8 +237,7 @@
   }
 
   .print-container {
-    box-shadow: none !important;
-    border: none !important;
+    border: 0 !important;
     padding: 0 !important;
     margin: 0 !important;
     max-width: 100% !important;

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Plus, Trash2, BookOpen, Save, X, Users } from "lucide-react";
+import { Plus, Trash2, Save, X, Users } from "lucide-react";
 import AppShell, { JenjangBadge } from "@/components/AppShell";
 import type { Curriculum, Jenjang, SchoolClass, User } from "@/lib/types";
 import { getFaseByGrade, getGradeLevelsByJenjang } from "@/lib/grading";
@@ -29,7 +29,6 @@ export default function KelasPage() {
   const [showNewSubjectModal, setShowNewSubjectModal] = useState(false);
   const [statusMsg, setStatusMsg] = useState("");
 
-  // New class form
   const [newName, setNewName] = useState("");
   const [newJenjang, setNewJenjang] = useState<Jenjang>("SD");
   const [newGradeLevel, setNewGradeLevel] = useState(1);
@@ -37,7 +36,6 @@ export default function KelasPage() {
   const [newHomeroomId, setNewHomeroomId] = useState<string>("");
   const [autoPopulate, setAutoPopulate] = useState(true);
 
-  // New custom subject form
   const [subjCode, setSubjCode] = useState("");
   const [subjName, setSubjName] = useState("");
   const [subjCategory, setSubjCategory] = useState<"Wajib" | "Pilihan" | "Muatan Lokal">("Muatan Lokal");
@@ -126,7 +124,7 @@ export default function KelasPage() {
         homeroom_teacher_id: homeroomId,
       }),
     });
-    setStatusMsg("Kurikulum / Wali Kelas berhasil diperbarui.");
+    setStatusMsg("Kurikulum dan wali kelas berhasil diperbarui.");
     await loadAll(selectedClass.id);
   };
 
@@ -152,7 +150,7 @@ export default function KelasPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         mode: "create_subject",
-        code: subjCode,
+        code: subjCode.toUpperCase(),
         name: subjName,
         jenjang: selectedClass.jenjang,
         category: subjCategory,
@@ -182,97 +180,124 @@ export default function KelasPage() {
 
   return (
     <AppShell
-      title="Kelas & Mata Pelajaran"
-      subtitle="Atur rombongan belajar SD, SMP, SMA, kurikulum kelas, wali kelas, KKM, dan Tujuan Pembelajaran (TP)"
+      title="Kelas dan mata pelajaran"
+      subtitle="Atur rombongan belajar SD, SMP, SMA, kurikulum kelas, wali kelas, KKM, dan Tujuan Pembelajaran"
       actions={
         isAdmin && (
           <button
+            type="button"
             onClick={() => setShowNewClassModal(true)}
-            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm"
+            className="hm-btn-primary"
           >
-            <Plus className="w-4 h-4" />
-            Tambah Kelas Baru
+            <Plus className="w-4 h-4" aria-hidden="true" />
+            Tambah kelas baru
           </button>
         )
       }
     >
       {statusMsg && (
-        <div className="mb-4 px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium flex items-center justify-between">
+        <div
+          role="status"
+          className="mb-5 px-4 py-3 bg-paper-2 border-l-4 border-field text-ink text-sm font-medium flex items-center justify-between"
+        >
           <span>{statusMsg}</span>
-          <button onClick={() => setStatusMsg("")} className="text-emerald-600 hover:text-emerald-900">
-            <X className="w-4 h-4" />
+          <button
+            type="button"
+            onClick={() => setStatusMsg("")}
+            aria-label="Tutup pesan"
+            className="p-1 text-muted hover:text-ink"
+          >
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
       )}
 
-      <div className="grid lg:grid-cols-12 gap-6">
-        {/* Left: Class List */}
-        <div className="lg:col-span-4 space-y-2.5">
-          {classes.map((cls) => (
-            <button
-              key={cls.id}
-              onClick={() => {
-                setSelectedClassId(cls.id);
-                loadClassDetail(cls.id);
-              }}
-              className={`w-full text-left p-4 rounded-2xl border transition-all ${
-                selectedClassId === cls.id
-                  ? "bg-emerald-50/70 border-emerald-400 shadow-sm"
-                  : "bg-white border-slate-200 hover:border-slate-300"
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <JenjangBadge jenjang={cls.jenjang} />
-                  <span className="font-bold text-slate-900">Kelas {cls.name}</span>
-                </div>
-                <span className="text-xs text-slate-400">{cls.fase}</span>
-              </div>
-              <p className="mt-1.5 text-xs font-medium text-emerald-700">{cls.curriculum_name}</p>
-              <div className="mt-2 flex items-center justify-between text-xs text-slate-500">
-                <span className="truncate">{cls.homeroom_teacher_name || "Belum ada wali kelas"}</span>
-                <span className="shrink-0 flex items-center gap-1">
-                  <Users className="w-3.5 h-3.5" /> {cls.student_count}
-                </span>
-              </div>
-            </button>
-          ))}
+      <div className="grid lg:grid-cols-12 gap-8 items-start">
+        {/* Left: Class Index */}
+        <div className="lg:col-span-4 space-y-3">
+          <h2 className="font-display text-base font-bold text-ink">
+            Rombongan belajar ({classes.length})
+          </h2>
+          <div className="divide-y divide-rule border-t-2 border-b border-ink">
+            {classes.map((cls) => {
+              const active = selectedClassId === cls.id;
+              return (
+                <button
+                  key={cls.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedClassId(cls.id);
+                    loadClassDetail(cls.id);
+                  }}
+                  className={`w-full text-left p-4 transition-colors active:bg-paper-3 ${
+                    active ? "bg-field text-field-ink" : "bg-paper hover:bg-paper-2 text-ink"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <JenjangBadge jenjang={cls.jenjang} />
+                      <span className="font-display font-bold">Kelas {cls.name}</span>
+                    </div>
+                    <span className={`text-xs ${active ? "text-field-ink/80" : "text-muted"}`}>
+                      {cls.fase}
+                    </span>
+                  </div>
+                  <p className={`mt-1.5 text-xs font-medium ${active ? "text-field-ink" : "text-field"}`}>
+                    {cls.curriculum_name}
+                  </p>
+                  <div
+                    className={`mt-2 flex items-center justify-between text-xs ${
+                      active ? "text-field-ink/85" : "text-muted"
+                    }`}
+                  >
+                    <span className="truncate">{cls.homeroom_teacher_name || "Belum ada wali kelas"}</span>
+                    <span className="shrink-0 flex items-center gap-1 num">
+                      <Users className="w-3.5 h-3.5" aria-hidden="true" /> {cls.student_count}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Right: Selected Class Details & Subjects */}
-        <div className="lg:col-span-8 space-y-5">
+        <div className="lg:col-span-8 space-y-8">
           {selectedClass ? (
             <>
-              <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+              <div className="hm-well p-6 space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
                     <JenjangBadge jenjang={selectedClass.jenjang} />
-                    <h3 className="text-lg font-bold text-slate-900">
+                    <h2 className="font-display text-xl font-bold text-ink">
                       Kelas {selectedClass.name} ({selectedClass.fase})
-                    </h3>
+                    </h2>
                   </div>
                   {isAdmin && (
                     <button
+                      type="button"
                       onClick={() => handleDeleteClass(selectedClass.id)}
-                      className="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-1"
+                      className="hm-btn-ghost text-error"
                     >
-                      <Trash2 className="w-3.5 h-3.5" /> Hapus Kelas
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
+                      Hapus kelas
                     </button>
                   )}
                 </div>
 
                 <div className="grid sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">
-                      Kurikulum yang Digunakan Kelas Ini
+                  <div className="space-y-1">
+                    <label htmlFor="cls-cur" className="block text-xs font-semibold text-ink">
+                      Kurikulum kelas
                     </label>
                     <select
+                      id="cls-cur"
                       value={selectedClass.curriculum_id}
                       disabled={!isAdmin}
                       onChange={(e) =>
                         handleUpdateClassMeta(Number(e.target.value), selectedClass.homeroom_teacher_id)
                       }
-                      className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white disabled:bg-slate-50"
+                      className="hm-select"
                     >
                       {curricula.map((c) => (
                         <option key={c.id} value={c.id}>
@@ -281,11 +306,12 @@ export default function KelasPage() {
                       ))}
                     </select>
                   </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">
-                      Wali Kelas
+                  <div className="space-y-1">
+                    <label htmlFor="cls-wali" className="block text-xs font-semibold text-ink">
+                      Wali kelas
                     </label>
                     <select
+                      id="cls-wali"
                       value={selectedClass.homeroom_teacher_id || ""}
                       disabled={!isAdmin}
                       onChange={(e) =>
@@ -294,9 +320,9 @@ export default function KelasPage() {
                           e.target.value ? Number(e.target.value) : null
                         )
                       }
-                      className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white disabled:bg-slate-50"
+                      className="hm-select"
                     >
-                      <option value="">— Belum ditentukan —</option>
+                      <option value="">Belum ditentukan</option>
                       {users.map((u) => (
                         <option key={u.id} value={u.id}>
                           {u.name}
@@ -308,63 +334,64 @@ export default function KelasPage() {
               </div>
 
               {/* Class Subjects */}
-              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <BookOpen className="w-4 h-4 text-emerald-600" />
-                    <h4 className="font-bold text-slate-900">
-                      Mata Pelajaran &amp; Tujuan Pembelajaran ({classSubjects.length})
-                    </h4>
-                  </div>
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-ink">
+                  <h3 className="font-display text-lg font-bold text-ink">
+                    Mata pelajaran dan Tujuan Pembelajaran ({classSubjects.length})
+                  </h3>
                   {(isAdmin || userRole === "wali_kelas") && (
                     <button
+                      type="button"
                       onClick={() => setShowNewSubjectModal(true)}
-                      className="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1"
+                      className="hm-btn-secondary"
                     >
-                      <Plus className="w-3.5 h-3.5" /> Tambah Mapel
+                      <Plus className="w-4 h-4" aria-hidden="true" />
+                      Tambah mapel
                     </button>
                   )}
                 </div>
 
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-rule border-b border-rule">
                   {classSubjects.map((cs, idx) => (
-                    <div key={cs.id} className="p-5 space-y-3">
+                    <div key={cs.id} className="py-5 space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">
-                              {cs.subject_code}
-                            </span>
-                            <span className="font-bold text-sm text-slate-900">
-                              {cs.subject_name}
-                            </span>
-                            <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
-                              {cs.subject_category}
-                            </span>
-                          </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-xs font-bold px-2 py-0.5 bg-paper-2 text-ink num">
+                            {cs.subject_code}
+                          </span>
+                          <span className="font-display font-bold text-base text-ink">
+                            {cs.subject_name}
+                          </span>
+                          <span className="text-xs text-muted">
+                            ({cs.subject_category})
+                          </span>
                         </div>
                         <div className="flex items-center gap-2">
                           <button
+                            type="button"
                             onClick={() => handleSaveClassSubject(cs)}
-                            className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1"
+                            className="hm-btn-primary min-h-[34px] px-3 text-xs"
                           >
-                            <Save className="w-3.5 h-3.5" /> Simpan
+                            <Save className="w-3.5 h-3.5" aria-hidden="true" />
+                            Simpan
                           </button>
                           {isAdmin && (
                             <button
+                              type="button"
+                              aria-label={`Hapus ${cs.subject_name}`}
                               onClick={() => handleRemoveSubject(cs.id)}
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                              className="p-2 text-muted hover:text-mark transition-colors"
                             >
-                              <Trash2 className="w-4 h-4" />
+                              <Trash2 className="w-4 h-4" aria-hidden="true" />
                             </button>
                           )}
                         </div>
                       </div>
 
                       <div className="grid sm:grid-cols-3 gap-3">
-                        <div className="sm:col-span-2">
-                          <label className="block text-[11px] font-semibold text-slate-500 mb-1">
-                            Guru Pengampu
+                        <div className="sm:col-span-2 space-y-1">
+                          <label className="block text-xs font-medium text-muted">
+                            Guru pengampu
                           </label>
                           <select
                             value={cs.teacher_id || ""}
@@ -376,9 +403,9 @@ export default function KelasPage() {
                               };
                               setClassSubjects(next);
                             }}
-                            className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white"
+                            className="hm-select"
                           >
-                            <option value="">— Pilih Guru —</option>
+                            <option value="">Pilih guru</option>
                             {users.map((u) => (
                               <option key={u.id} value={u.id}>
                                 {u.name}
@@ -386,9 +413,9 @@ export default function KelasPage() {
                             ))}
                           </select>
                         </div>
-                        <div>
-                          <label className="block text-[11px] font-semibold text-slate-500 mb-1">
-                            KKM / KKTP
+                        <div className="space-y-1">
+                          <label className="block text-xs font-medium text-muted">
+                            KKM atau KKTP
                           </label>
                           <input
                             type="number"
@@ -400,14 +427,14 @@ export default function KelasPage() {
                               next[idx] = { ...next[idx], kkm: Number(e.target.value) };
                               setClassSubjects(next);
                             }}
-                            className="w-full px-2.5 py-1.5 text-xs font-mono rounded-lg border border-slate-300"
+                            className="hm-input num"
                           />
                         </div>
                       </div>
 
-                      <div>
-                        <label className="block text-[11px] font-semibold text-slate-500 mb-1">
-                          Daftar Tujuan Pembelajaran (1 baris = 1 TP untuk generator deskripsi otomatis)
+                      <div className="space-y-1">
+                        <label className="block text-xs font-medium text-muted">
+                          Daftar Tujuan Pembelajaran (1 baris untuk 1 TP)
                         </label>
                         <textarea
                           rows={2}
@@ -420,7 +447,7 @@ export default function KelasPage() {
                             };
                             setClassSubjects(next);
                           }}
-                          className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300"
+                          className="hm-textarea text-xs"
                         />
                       </div>
                     </div>
@@ -429,7 +456,7 @@ export default function KelasPage() {
               </div>
             </>
           ) : (
-            <div className="bg-white p-12 rounded-2xl border border-slate-200 text-center text-slate-500 text-sm">
+            <div className="hm-well p-12 text-center text-muted text-sm">
               Pilih kelas di sebelah kiri untuk melihat detailnya.
             </div>
           )}
@@ -438,20 +465,25 @@ export default function KelasPage() {
 
       {/* Modal: New Class */}
       {showNewClassModal && (
-        <div className="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-ink/60 z-50 flex items-center justify-center p-4">
           <form
             onSubmit={handleCreateClass}
-            className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl"
+            className="bg-paper border-2 border-ink max-w-md w-full p-6 space-y-4"
           >
-            <div className="flex items-center justify-between">
-              <h3 className="font-bold text-slate-900">Tambah Kelas Baru (SD / SMP / SMA)</h3>
-              <button type="button" onClick={() => setShowNewClassModal(false)}>
-                <X className="w-5 h-5 text-slate-400" />
+            <div className="flex items-center justify-between pb-3 border-b border-rule">
+              <h3 className="font-display font-bold text-ink">Tambah kelas baru</h3>
+              <button
+                type="button"
+                aria-label="Tutup dialog"
+                onClick={() => setShowNewClassModal(false)}
+                className="p-1 text-muted hover:text-ink"
+              >
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Jenjang</label>
+              <div className="space-y-1">
+                <label className="block text-xs font-semibold text-ink">Jenjang</label>
                 <select
                   value={newJenjang}
                   onChange={(e) => {
@@ -459,19 +491,19 @@ export default function KelasPage() {
                     setNewJenjang(j);
                     setNewGradeLevel(getGradeLevelsByJenjang(j)[0]);
                   }}
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"
+                  className="hm-select"
                 >
-                  <option value="SD">SD (Kelas 1–6)</option>
-                  <option value="SMP">SMP (Kelas 7–9)</option>
-                  <option value="SMA">SMA (Kelas 10–12)</option>
+                  <option value="SD">SD (Kelas 1 sampai 6)</option>
+                  <option value="SMP">SMP (Kelas 7 sampai 9)</option>
+                  <option value="SMA">SMA (Kelas 10 sampai 12)</option>
                 </select>
               </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Tingkat</label>
+              <div className="space-y-1">
+                <label className="block text-xs font-semibold text-ink">Tingkat</label>
                 <select
                   value={newGradeLevel}
                   onChange={(e) => setNewGradeLevel(Number(e.target.value))}
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"
+                  className="hm-select"
                 >
                   {getGradeLevelsByJenjang(newJenjang).map((lvl) => (
                     <option key={lvl} value={lvl}>
@@ -481,24 +513,22 @@ export default function KelasPage() {
                 </select>
               </div>
             </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Nama Rombel / Kelas
-              </label>
+            <div className="space-y-1">
+              <label className="block text-xs font-semibold text-ink">Nama rombel atau kelas</label>
               <input
                 required
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="Contoh: 5B, 9C, atau 12 IPS 1"
-                className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"
+                className="hm-input"
               />
             </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Kurikulum</label>
+            <div className="space-y-1">
+              <label className="block text-xs font-semibold text-ink">Kurikulum</label>
               <select
                 value={newCurriculumId}
                 onChange={(e) => setNewCurriculumId(Number(e.target.value))}
-                className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"
+                className="hm-select"
               >
                 {curricula.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -507,14 +537,14 @@ export default function KelasPage() {
                 ))}
               </select>
             </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Wali Kelas</label>
+            <div className="space-y-1">
+              <label className="block text-xs font-semibold text-ink">Wali kelas</label>
               <select
                 value={newHomeroomId}
                 onChange={(e) => setNewHomeroomId(e.target.value)}
-                className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"
+                className="hm-select"
               >
-                <option value="">— Pilih nanti —</option>
+                <option value="">Pilih nanti</option>
                 {users.map((u) => (
                   <option key={u.id} value={u.id}>
                     {u.name}
@@ -522,12 +552,11 @@ export default function KelasPage() {
                 ))}
               </select>
             </div>
-            <label className="flex items-center gap-2 text-xs font-medium text-slate-700">
+            <label className="flex items-center gap-2 text-xs font-medium text-ink">
               <input
                 type="checkbox"
                 checked={autoPopulate}
                 onChange={(e) => setAutoPopulate(e.target.checked)}
-                className="rounded text-emerald-600"
               />
               Otomatis isi mata pelajaran standar jenjang {newJenjang}
             </label>
@@ -535,15 +564,12 @@ export default function KelasPage() {
               <button
                 type="button"
                 onClick={() => setShowNewClassModal(false)}
-                className="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold"
+                className="hm-btn-secondary"
               >
                 Batal
               </button>
-              <button
-                type="submit"
-                className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold"
-              >
-                Buat Kelas
+              <button type="submit" className="hm-btn-primary">
+                Buat kelas
               </button>
             </div>
           </form>
@@ -552,74 +578,77 @@ export default function KelasPage() {
 
       {/* Modal: New Custom Subject */}
       {showNewSubjectModal && selectedClass && (
-        <div className="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-ink/60 z-50 flex items-center justify-center p-4">
           <form
             onSubmit={handleAddCustomSubject}
-            className="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl"
+            className="bg-paper border-2 border-ink max-w-md w-full p-6 space-y-4"
           >
-            <div className="flex items-center justify-between">
-              <h3 className="font-bold text-slate-900">
-                Tambah Mata Pelajaran — Kelas {selectedClass.name}
+            <div className="flex items-center justify-between pb-3 border-b border-rule">
+              <h3 className="font-display font-bold text-ink">
+                Tambah mata pelajaran: Kelas {selectedClass.name}
               </h3>
-              <button type="button" onClick={() => setShowNewSubjectModal(false)}>
-                <X className="w-5 h-5 text-slate-400" />
+              <button
+                type="button"
+                aria-label="Tutup dialog"
+                onClick={() => setShowNewSubjectModal(false)}
+                className="p-1 text-muted hover:text-ink"
+              >
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
             <div className="grid grid-cols-3 gap-3">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Kode</label>
+              <div className="space-y-1">
+                <label className="block text-xs font-semibold text-ink">Kode</label>
                 <input
                   required
                   value={subjCode}
                   onChange={(e) => setSubjCode(e.target.value)}
                   placeholder="BSUNDA"
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 font-mono uppercase"
+                  className="hm-input"
                 />
               </div>
-              <div className="col-span-2">
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Nama Mata Pelajaran
-                </label>
+              <div className="col-span-2 space-y-1">
+                <label className="block text-xs font-semibold text-ink">Nama mata pelajaran</label>
                 <input
                   required
                   value={subjName}
                   onChange={(e) => setSubjName(e.target.value)}
-                  placeholder="Bahasa Daerah / Coding"
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"
+                  placeholder="Bahasa Daerah atau Koding"
+                  className="hm-input"
                 />
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Kelompok</label>
+              <div className="space-y-1">
+                <label className="block text-xs font-semibold text-ink">Kelompok</label>
                 <select
                   value={subjCategory}
                   onChange={(e) => setSubjCategory(e.target.value as "Wajib" | "Pilihan" | "Muatan Lokal")}
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"
+                  className="hm-select"
                 >
                   <option value="Wajib">Wajib</option>
-                  <option value="Pilihan">Pilihan / Peminatan</option>
+                  <option value="Pilihan">Pilihan atau Peminatan</option>
                   <option value="Muatan Lokal">Muatan Lokal</option>
                 </select>
               </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">KKM / KKTP</label>
+              <div className="space-y-1">
+                <label className="block text-xs font-semibold text-ink">KKM atau KKTP</label>
                 <input
                   type="number"
                   value={subjKkm}
                   onChange={(e) => setSubjKkm(Number(e.target.value))}
-                  className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 font-mono"
+                  className="hm-input num"
                 />
               </div>
             </div>
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Guru Pengampu</label>
+            <div className="space-y-1">
+              <label className="block text-xs font-semibold text-ink">Guru pengampu</label>
               <select
                 value={subjTeacherId}
                 onChange={(e) => setSubjTeacherId(e.target.value)}
-                className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"
+                className="hm-select"
               >
-                <option value="">— Pilih Guru —</option>
+                <option value="">Pilih guru</option>
                 {users.map((u) => (
                   <option key={u.id} value={u.id}>
                     {u.name}
@@ -631,15 +660,12 @@ export default function KelasPage() {
               <button
                 type="button"
                 onClick={() => setShowNewSubjectModal(false)}
-                className="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold"
+                className="hm-btn-secondary"
               >
                 Batal
               </button>
-              <button
-                type="submit"
-                className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold"
-              >
-                Simpan Mapel
+              <button type="submit" className="hm-btn-primary">
+                Simpan mapel
               </button>
             </div>
           </form>

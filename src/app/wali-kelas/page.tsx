@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Save, Plus, Trash2, FileText, CheckCircle2, Sparkles } from "lucide-react";
+import { Save, Plus, Trash2, FileText } from "lucide-react";
 import AppShell, { JenjangBadge } from "@/components/AppShell";
 import type {
   Curriculum,
@@ -71,7 +71,7 @@ export default function WaliKelasPage() {
     });
     setSaving(false);
     if (res.ok) {
-      setToast("Data Wali Kelas, Absensi, Ekskul & P5 berhasil disimpan.");
+      setToast("Data wali kelas, absensi, ekstrakurikuler, dan P5 berhasil disimpan.");
     } else {
       const d = await res.json();
       alert(d.error || "Gagal menyimpan.");
@@ -82,99 +82,105 @@ export default function WaliKelasPage() {
 
   return (
     <AppShell
-      title="Portal Wali Kelas, Ekskul & P5"
-      subtitle="Lengkapi ketidakhadiran, Projek Profil Pelajar Pancasila (P5), sikap, ekstrakurikuler, prestasi, dan catatan wali kelas"
+      title="Portal wali kelas, ekskul, dan P5"
+      subtitle="Lengkapi ketidakhadiran, Projek P5, sikap, ekstrakurikuler, prestasi, dan catatan wali kelas"
       actions={
         selectedStudentId > 0 && (
-          <div className="flex items-center gap-2">
-            <Link
-              href={`/rapor/${selectedStudentId}`}
-              className="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5"
-            >
-              <FileText className="w-4 h-4" /> Preview Rapor
+          <div className="flex flex-wrap items-center gap-2">
+            <Link href={`/rapor/${selectedStudentId}`} className="hm-btn-secondary">
+              <FileText className="w-4 h-4" aria-hidden="true" />
+              Preview rapor
             </Link>
             <button
+              type="button"
               onClick={handleSave}
               disabled={saving}
-              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm"
+              className="hm-btn-primary"
             >
-              <Save className="w-4 h-4" />
-              {saving ? "Menyimpan..." : "Simpan Data Siswa"}
+              <Save className="w-4 h-4" aria-hidden="true" />
+              {saving ? "Menyimpan…" : "Simpan data siswa"}
             </button>
           </div>
         )
       }
     >
-      <div className="grid lg:grid-cols-12 gap-6">
+      <div className="grid lg:grid-cols-12 gap-8 items-start">
         {/* Left: Class & Student Selector */}
-        <div className="lg:col-span-4 space-y-4">
-          <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-            <label className="block text-xs font-semibold text-slate-600 mb-1.5">Pilih Kelas</label>
+        <div className="lg:col-span-4 space-y-5">
+          <div className="hm-well p-4 space-y-1.5">
+            <label htmlFor="wk-class" className="block text-xs font-semibold text-ink">
+              Pilih kelas
+            </label>
             <select
+              id="wk-class"
               value={selectedClassId}
               onChange={(e) => setSelectedClassId(Number(e.target.value))}
-              className="w-full px-3 py-2 text-sm font-medium rounded-xl border border-slate-300 bg-white"
+              className="hm-select"
             >
               {classes.map((c) => (
                 <option key={c.id} value={c.id}>
-                  [{c.jenjang}] Kelas {c.name} — {c.curriculum_name}
+                  [{c.jenjang}] Kelas {c.name}, {c.curriculum_name}
                 </option>
               ))}
             </select>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div className="px-4 py-3 border-b border-slate-100 text-xs font-bold uppercase text-slate-500">
-              Daftar Siswa ({students.length})
-            </div>
-            <div className="divide-y divide-slate-100 max-h-[540px] overflow-y-auto">
-              {students.map((st) => (
-                <button
-                  key={st.id}
-                  onClick={() => setSelectedStudentId(st.id)}
-                  className={`w-full text-left px-4 py-3 transition-colors ${
-                    selectedStudentId === st.id
-                      ? "bg-emerald-50 border-l-4 border-l-emerald-600"
-                      : "hover:bg-slate-50"
-                  }`}
-                >
-                  <p className="font-semibold text-sm text-slate-900">{st.name}</p>
-                  <p className="text-xs font-mono text-slate-400">NIS {st.nis}</p>
-                </button>
-              ))}
+          <div className="space-y-2">
+            <h2 className="font-display text-sm font-bold text-ink">
+              Daftar siswa ({students.length})
+            </h2>
+            <div className="divide-y divide-rule border-t-2 border-b border-ink max-h-[540px] overflow-y-auto">
+              {students.map((st) => {
+                const active = selectedStudentId === st.id;
+                return (
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => setSelectedStudentId(st.id)}
+                    className={`w-full text-left px-4 py-3 transition-colors active:bg-paper-3 ${
+                      active ? "bg-field text-field-ink" : "bg-paper hover:bg-paper-2 text-ink"
+                    }`}
+                  >
+                    <p className="font-semibold text-sm">{st.name}</p>
+                    <p className={`text-xs num ${active ? "text-field-ink/80" : "text-muted"}`}>
+                      NIS {st.nis}
+                    </p>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
 
         {/* Right: Homeroom Editor */}
-        <div className="lg:col-span-8 space-y-5">
+        <div className="lg:col-span-8 space-y-8">
           {toast && (
-            <div className="px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <div role="status" className="px-4 py-3 bg-paper-2 border-l-4 border-field text-ink text-sm font-medium">
               {toast}
             </div>
           )}
 
           {meta && selectedStudent ? (
             <>
-              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+              <div className="hm-well p-5 flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2">
                     {selectedStudent.jenjang && <JenjangBadge jenjang={selectedStudent.jenjang} />}
-                    <h3 className="font-bold text-slate-900 text-lg">{selectedStudent.name}</h3>
+                    <h2 className="font-display font-bold text-ink text-xl">{selectedStudent.name}</h2>
                   </div>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Kelas {selectedStudent.class_name} • Kurikulum {curriculum?.name}
+                  <p className="text-xs text-muted mt-1">
+                    Kelas {selectedStudent.class_name}, {curriculum?.name}
                   </p>
                 </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">
-                    Status Kenaikan / Kelulusan
+                <div className="space-y-1">
+                  <label htmlFor="wk-promo" className="block text-xs font-medium text-muted">
+                    Status kenaikan atau kelulusan
                   </label>
                   <select
+                    id="wk-promo"
                     value={meta.promotion_status}
                     onChange={(e) => setMeta({ ...meta, promotion_status: e.target.value })}
-                    className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white"
+                    className="hm-select"
                   >
                     <option value="Lanjut Semester">Lanjut Semester (Semester Ganjil)</option>
                     <option value="Naik Kelas">Naik Kelas</option>
@@ -185,87 +191,78 @@ export default function WaliKelasPage() {
               </div>
 
               {/* Absensi */}
-              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-                <h4 className="font-bold text-sm text-slate-900">Ketidakhadiran (Hari)</h4>
+              <section className="space-y-3 pb-6 border-b border-rule">
+                <h3 className="font-display text-base font-bold text-ink">Ketidakhadiran (hari)</h3>
                 <div className="grid grid-cols-3 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">Sakit</label>
+                  <div className="space-y-1">
+                    <label className="block text-xs font-semibold text-ink">Sakit</label>
                     <input
                       type="number"
                       min={0}
                       value={meta.sick_days}
                       onChange={(e) => setMeta({ ...meta, sick_days: Number(e.target.value) })}
-                      className="w-full px-3 py-2 text-sm font-mono rounded-xl border border-slate-300"
+                      className="hm-input num"
                     />
                   </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">Izin</label>
+                  <div className="space-y-1">
+                    <label className="block text-xs font-semibold text-ink">Izin</label>
                     <input
                       type="number"
                       min={0}
                       value={meta.permission_days}
                       onChange={(e) => setMeta({ ...meta, permission_days: Number(e.target.value) })}
-                      className="w-full px-3 py-2 text-sm font-mono rounded-xl border border-slate-300"
+                      className="hm-input num"
                     />
                   </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-600 mb-1">
-                      Tanpa Keterangan (Alpa)
-                    </label>
+                  <div className="space-y-1">
+                    <label className="block text-xs font-semibold text-ink">Tanpa keterangan</label>
                     <input
                       type="number"
                       min={0}
                       value={meta.absent_days}
                       onChange={(e) => setMeta({ ...meta, absent_days: Number(e.target.value) })}
-                      className="w-full px-3 py-2 text-sm font-mono rounded-xl border border-slate-300"
+                      className="hm-input num"
                     />
                   </div>
                 </div>
-              </div>
+              </section>
 
-              {/* Sikap KI-1 & KI-2 (for K13 or Custom with attitude) */}
+              {/* Sikap KI-1 & KI-2 */}
               {curriculum?.show_attitude && (
-                <div className="bg-white p-5 rounded-2xl border border-blue-200 shadow-sm space-y-3">
-                  <h4 className="font-bold text-sm text-blue-900">
-                    Penilaian Sikap Spiritual (KI-1) &amp; Sosial (KI-2)
-                  </h4>
+                <section className="space-y-3 pb-6 border-b border-rule">
+                  <h3 className="font-display text-base font-bold text-ink">
+                    Penilaian sikap spiritual (KI-1) dan sosial (KI-2)
+                  </h3>
                   <div className="grid sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-600 mb-1">
-                        Sikap Spiritual
-                      </label>
+                    <div className="space-y-1">
+                      <label className="block text-xs font-semibold text-ink">Sikap spiritual</label>
                       <textarea
                         rows={2}
                         value={meta.attitude_spiritual}
                         onChange={(e) => setMeta({ ...meta, attitude_spiritual: e.target.value })}
-                        className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"
+                        className="hm-textarea text-xs"
                       />
                     </div>
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-600 mb-1">
-                        Sikap Sosial
-                      </label>
+                    <div className="space-y-1">
+                      <label className="block text-xs font-semibold text-ink">Sikap sosial</label>
                       <textarea
                         rows={2}
                         value={meta.attitude_social}
                         onChange={(e) => setMeta({ ...meta, attitude_social: e.target.value })}
-                        className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300"
+                        className="hm-textarea text-xs"
                       />
                     </div>
                   </div>
-                </div>
+                </section>
               )}
 
-              {/* Projek P5 (Kurikulum Merdeka) */}
+              {/* Projek P5 */}
               {curriculum?.show_p5 && (
-                <div className="bg-white p-5 rounded-2xl border border-emerald-200 shadow-sm space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-emerald-600" />
-                      <h4 className="font-bold text-sm text-emerald-950">
-                        Projek Penguatan Profil Pelajar Pancasila (P5)
-                      </h4>
-                    </div>
+                <section className="space-y-3 pb-6 border-b border-rule">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-display text-base font-bold text-ink">
+                      Projek Penguatan Profil Pelajar Pancasila (P5)
+                    </h3>
                     <button
                       type="button"
                       onClick={() =>
@@ -276,21 +273,22 @@ export default function WaliKelasPage() {
                             {
                               theme: "Gaya Hidup Berkelanjutan",
                               project_title: "Projek Sekolah Hijau",
-                              dimension: "Gotong Royong & Kreatif",
+                              dimension: "Gotong Royong dan Kreatif",
                               rating: "BSH",
                               note: "",
                             },
                           ],
                         })
                       }
-                      className="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-semibold flex items-center gap-1"
+                      className="hm-btn-secondary min-h-[34px] px-3 text-xs"
                     >
-                      <Plus className="w-3.5 h-3.5" /> Tambah Projek P5
+                      <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                      Tambah projek P5
                     </button>
                   </div>
 
                   {meta.p5.map((item: P5Item, idx: number) => (
-                    <div key={idx} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                    <div key={idx} className="p-4 hm-well space-y-2.5">
                       <div className="grid sm:grid-cols-3 gap-2">
                         <input
                           value={item.theme}
@@ -300,17 +298,17 @@ export default function WaliKelasPage() {
                             next[idx] = { ...next[idx], theme: e.target.value };
                             setMeta({ ...meta, p5: next });
                           }}
-                          className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white"
+                          className="hm-input"
                         />
                         <input
                           value={item.project_title}
-                          placeholder="Judul Projek"
+                          placeholder="Judul projek"
                           onChange={(e) => {
                             const next = [...meta.p5];
                             next[idx] = { ...next[idx], project_title: e.target.value };
                             setMeta({ ...meta, p5: next });
                           }}
-                          className="px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white"
+                          className="hm-input"
                         />
                         <div className="flex gap-1.5">
                           <select
@@ -323,21 +321,22 @@ export default function WaliKelasPage() {
                               };
                               setMeta({ ...meta, p5: next });
                             }}
-                            className="flex-1 px-2 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white"
+                            className="hm-select flex-1"
                           >
-                            <option value="MB">MB — Mulai Berkembang</option>
-                            <option value="SB">SB — Sedang Berkembang</option>
-                            <option value="BSH">BSH — Berkembang Sesuai Harapan</option>
-                            <option value="SAB">SAB — Sangat Berkembang</option>
+                            <option value="MB">MB (Mulai Berkembang)</option>
+                            <option value="SB">SB (Sedang Berkembang)</option>
+                            <option value="BSH">BSH (Berkembang Sesuai Harapan)</option>
+                            <option value="SAB">SAB (Sangat Berkembang)</option>
                           </select>
                           <button
                             type="button"
+                            aria-label="Hapus projek P5"
                             onClick={() =>
                               setMeta({ ...meta, p5: meta.p5.filter((_, i) => i !== idx) })
                             }
-                            className="p-1.5 text-slate-400 hover:text-rose-600"
+                            className="p-2 text-muted hover:text-mark"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Trash2 className="w-4 h-4" aria-hidden="true" />
                           </button>
                         </div>
                       </div>
@@ -349,28 +348,30 @@ export default function WaliKelasPage() {
                           next[idx] = { ...next[idx], dimension: e.target.value };
                           setMeta({ ...meta, p5: next });
                         }}
-                        className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white"
+                        className="hm-input"
                       />
                       <textarea
                         rows={2}
                         value={item.note}
-                        placeholder="Catatan proses & refleksi projek..."
+                        placeholder="Catatan proses dan refleksi projek…"
                         onChange={(e) => {
                           const next = [...meta.p5];
                           next[idx] = { ...next[idx], note: e.target.value };
                           setMeta({ ...meta, p5: next });
                         }}
-                        className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white"
+                        className="hm-textarea text-xs"
                       />
                     </div>
                   ))}
-                </div>
+                </section>
               )}
 
               {/* Ekstrakurikuler */}
-              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-                <div className="flex items-center justify-between">
-                  <h4 className="font-bold text-sm text-slate-900">Kegiatan Ekstrakurikuler</h4>
+              <section className="space-y-3 pb-6 border-b border-rule">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-display text-base font-bold text-ink">
+                    Kegiatan ekstrakurikuler
+                  </h3>
                   <button
                     type="button"
                     onClick={() =>
@@ -382,22 +383,23 @@ export default function WaliKelasPage() {
                         ],
                       })
                     }
-                    className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 flex items-center gap-1"
+                    className="hm-btn-secondary min-h-[34px] px-3 text-xs"
                   >
-                    <Plus className="w-3.5 h-3.5" /> Tambah Ekskul
+                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                    Tambah ekskul
                   </button>
                 </div>
                 {meta.extracurriculars.map((ex: ExtracurricularItem, idx: number) => (
                   <div key={idx} className="grid sm:grid-cols-12 gap-2 items-center">
                     <input
                       value={ex.name}
-                      placeholder="Nama Ekskul"
+                      placeholder="Nama ekskul"
                       onChange={(e) => {
                         const next = [...meta.extracurriculars];
                         next[idx] = { ...next[idx], name: e.target.value };
                         setMeta({ ...meta, extracurriculars: next });
                       }}
-                      className="sm:col-span-4 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300"
+                      className="hm-input sm:col-span-4"
                     />
                     <select
                       value={ex.predicate}
@@ -409,7 +411,7 @@ export default function WaliKelasPage() {
                         };
                         setMeta({ ...meta, extracurriculars: next });
                       }}
-                      className="sm:col-span-3 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300 bg-white"
+                      className="hm-select sm:col-span-3"
                     >
                       <option value="Sangat Baik">Sangat Baik</option>
                       <option value="Baik">Baik</option>
@@ -423,28 +425,29 @@ export default function WaliKelasPage() {
                         next[idx] = { ...next[idx], note: e.target.value };
                         setMeta({ ...meta, extracurriculars: next });
                       }}
-                      className="sm:col-span-4 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300"
+                      className="hm-input sm:col-span-4"
                     />
                     <button
                       type="button"
+                      aria-label="Hapus ekskul"
                       onClick={() =>
                         setMeta({
                           ...meta,
                           extracurriculars: meta.extracurriculars.filter((_, i) => i !== idx),
                         })
                       }
-                      className="sm:col-span-1 p-1.5 text-slate-400 hover:text-rose-600 justify-self-end"
+                      className="sm:col-span-1 p-2 text-muted hover:text-mark justify-self-end"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
                 ))}
-              </div>
+              </section>
 
-              {/* Prestasi & Catatan Wali Kelas */}
-              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-                <div className="flex items-center justify-between">
-                  <h4 className="font-bold text-sm text-slate-900">Prestasi Siswa</h4>
+              {/* Prestasi & Catatan */}
+              <section className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-display text-base font-bold text-ink">Prestasi siswa</h3>
                   <button
                     type="button"
                     onClick={() =>
@@ -456,22 +459,23 @@ export default function WaliKelasPage() {
                         ],
                       })
                     }
-                    className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 flex items-center gap-1"
+                    className="hm-btn-secondary min-h-[34px] px-3 text-xs"
                   >
-                    <Plus className="w-3.5 h-3.5" /> Tambah Prestasi
+                    <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                    Tambah prestasi
                   </button>
                 </div>
                 {meta.achievements.map((ac: AchievementItem, idx: number) => (
                   <div key={idx} className="grid sm:grid-cols-12 gap-2 items-center">
                     <input
                       value={ac.title}
-                      placeholder="Jenis Prestasi"
+                      placeholder="Jenis prestasi"
                       onChange={(e) => {
                         const next = [...meta.achievements];
                         next[idx] = { ...next[idx], title: e.target.value };
                         setMeta({ ...meta, achievements: next });
                       }}
-                      className="sm:col-span-4 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300"
+                      className="hm-input sm:col-span-4"
                     />
                     <input
                       value={ac.level}
@@ -481,7 +485,7 @@ export default function WaliKelasPage() {
                         next[idx] = { ...next[idx], level: e.target.value };
                         setMeta({ ...meta, achievements: next });
                       }}
-                      className="sm:col-span-3 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300"
+                      className="hm-input sm:col-span-3"
                     />
                     <input
                       value={ac.note}
@@ -491,39 +495,41 @@ export default function WaliKelasPage() {
                         next[idx] = { ...next[idx], note: e.target.value };
                         setMeta({ ...meta, achievements: next });
                       }}
-                      className="sm:col-span-4 px-2.5 py-1.5 text-xs rounded-lg border border-slate-300"
+                      className="hm-input sm:col-span-4"
                     />
                     <button
                       type="button"
+                      aria-label="Hapus prestasi"
                       onClick={() =>
                         setMeta({
                           ...meta,
                           achievements: meta.achievements.filter((_, i) => i !== idx),
                         })
                       }
-                      className="sm:col-span-1 p-1.5 text-slate-400 hover:text-rose-600 justify-self-end"
+                      className="sm:col-span-1 p-2 text-muted hover:text-mark justify-self-end"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
                 ))}
 
-                <div>
-                  <label className="block text-xs font-bold text-slate-800 mb-1.5">
-                    Catatan Wali Kelas
+                <div className="space-y-1 pt-2">
+                  <label htmlFor="wk-note" className="block text-xs font-semibold text-ink">
+                    Catatan wali kelas
                   </label>
                   <textarea
+                    id="wk-note"
                     rows={3}
                     value={meta.homeroom_note}
                     onChange={(e) => setMeta({ ...meta, homeroom_note: e.target.value })}
-                    placeholder="Tulis catatan motivasi dan refleksi perkembangan belajar siswa..."
-                    className="w-full px-3 py-2 text-sm rounded-xl border border-slate-300"
+                    placeholder="Tulis catatan motivasi dan refleksi perkembangan belajar siswa…"
+                    className="hm-textarea"
                   />
                 </div>
-              </div>
+              </section>
             </>
           ) : (
-            <div className="bg-white p-12 rounded-2xl border border-slate-200 text-center text-slate-400 text-sm">
+            <div className="hm-well p-12 text-center text-muted text-sm">
               Pilih kelas dan siswa di sebelah kiri.
             </div>
           )}

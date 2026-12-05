@@ -1,14 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import {
-  Save,
-  Sparkles,
-  CheckCircle2,
-  AlertTriangle,
-  BookOpen,
-  Settings2,
-} from "lucide-react";
+import { Save, Sparkles, BookOpen, Settings2 } from "lucide-react";
 import AppShell, { JenjangBadge } from "@/components/AppShell";
 import type { Curriculum, GradeRecord, SchoolClass } from "@/lib/types";
 import { computeGradeFromScores, generateCompetencyDescription } from "@/lib/grading";
@@ -40,7 +33,6 @@ export default function NilaiPage() {
   const [showTpEditor, setShowTpEditor] = useState(false);
   const [tpText, setTpText] = useState("");
 
-  // Load classes initially
   useEffect(() => {
     fetch("/api/classes")
       .then((r) => r.json())
@@ -52,7 +44,6 @@ export default function NilaiPage() {
       });
   }, []);
 
-  // Load subjects when class changes
   useEffect(() => {
     if (!selectedClassId) return;
     fetch(`/api/subjects?classId=${selectedClassId}`)
@@ -69,7 +60,6 @@ export default function NilaiPage() {
       });
   }, [selectedClassId]);
 
-  // Load gradebook when class_subject changes
   const loadGradebook = async (csId: number) => {
     if (!csId) return;
     setLoading(true);
@@ -127,7 +117,7 @@ export default function NilaiPage() {
       return { ...r, final_description: desc };
     });
     setRows(next);
-    setToast("Deskripsi capaian kompetensi otomatis selesai dibuat untuk semua siswa.");
+    setToast("Deskripsi capaian kompetensi selesai dibuat untuk semua siswa.");
   };
 
   const saveTpList = async () => {
@@ -183,65 +173,69 @@ export default function NilaiPage() {
       ? (
           scoredRows.reduce((s, r) => s + Number(r.final_score), 0) / scoredRows.length
         ).toFixed(1)
-      : "—";
+      : "-";
   const passedCount = scoredRows.filter((r) => r.passed).length;
 
   return (
     <AppShell
-      title="Input Nilai Mata Pelajaran"
-      subtitle="Kolom penilaian otomatis menyesuaikan kurikulum kelas (Merdeka, K13, atau Kustom)"
+      title="Input nilai mata pelajaran"
+      subtitle="Kolom penilaian otomatis menyesuaikan kurikulum kelas (Merdeka, K13, atau kustom)"
       actions={
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
+            type="button"
             onClick={generateAllDescriptions}
             disabled={rows.length === 0}
-            className="px-3.5 py-2 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-semibold flex items-center gap-1.5"
+            className="hm-btn-secondary"
           >
-            <Sparkles className="w-4 h-4" />
-            Generate Deskripsi
+            <Sparkles className="w-4 h-4" aria-hidden="true" />
+            Generate deskripsi
           </button>
           <button
+            type="button"
             onClick={handleSaveAll}
             disabled={saving || rows.length === 0}
-            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm"
+            className="hm-btn-primary"
           >
-            <Save className="w-4 h-4" />
-            {saving ? "Menyimpan..." : "Simpan Semua Nilai"}
+            <Save className="w-4 h-4" aria-hidden="true" />
+            {saving ? "Menyimpan…" : "Simpan semua nilai"}
           </button>
         </div>
       }
     >
-      {/* Selector Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm mb-5 grid md:grid-cols-12 gap-4 items-end">
-        <div className="md:col-span-4">
-          <label className="block text-xs font-semibold text-slate-600 mb-1">
-            Pilih Kelas (SD / SMP / SMA)
+      {/* Selector Well */}
+      <div className="hm-well p-5 mb-6 grid md:grid-cols-12 gap-4 items-end">
+        <div className="md:col-span-4 space-y-1">
+          <label htmlFor="nilai-kelas" className="block text-xs font-semibold text-ink">
+            Pilih kelas (SD, SMP, SMA)
           </label>
           <select
+            id="nilai-kelas"
             value={selectedClassId}
             onChange={(e) => setSelectedClassId(Number(e.target.value))}
-            className="w-full px-3 py-2 text-sm font-medium rounded-xl border border-slate-300 bg-white"
+            className="hm-select"
           >
             {classes.map((c) => (
               <option key={c.id} value={c.id}>
-                [{c.jenjang}] Kelas {c.name} — {c.curriculum_name}
+                [{c.jenjang}] Kelas {c.name}, {c.curriculum_name}
               </option>
             ))}
           </select>
         </div>
 
-        <div className="md:col-span-5">
-          <label className="block text-xs font-semibold text-slate-600 mb-1">
-            Pilih Mata Pelajaran
+        <div className="md:col-span-5 space-y-1">
+          <label htmlFor="nilai-mapel" className="block text-xs font-semibold text-ink">
+            Pilih mata pelajaran
           </label>
           <select
+            id="nilai-mapel"
             value={selectedCsId}
             onChange={(e) => setSelectedCsId(Number(e.target.value))}
-            className="w-full px-3 py-2 text-sm font-medium rounded-xl border border-slate-300 bg-white"
+            className="hm-select"
           >
             {subjects.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.subject_code} — {s.subject_name} (KKM {s.kkm})
+                {s.subject_code}: {s.subject_name} (KKM {s.kkm})
               </option>
             ))}
           </select>
@@ -251,201 +245,191 @@ export default function NilaiPage() {
           <button
             type="button"
             onClick={() => setShowTpEditor(!showTpEditor)}
-            className="w-full md:w-auto px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center justify-center gap-1.5"
+            className="hm-btn-secondary w-full md:w-auto"
           >
-            <Settings2 className="w-4 h-4" />
-            Atur Tujuan Pembelajaran
+            <Settings2 className="w-4 h-4" aria-hidden="true" />
+            Atur tujuan pembelajaran
           </button>
         </div>
       </div>
 
-      {/* Curriculum Context Banner */}
+      {/* Ultramarine Context Field */}
       {curriculum && csMeta && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-slate-900 text-white text-xs">
-          <div className="flex flex-wrap items-center gap-2.5">
+        <div className="hm-field px-5 py-4 mb-6 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-3">
             <JenjangBadge jenjang={csMeta.jenjang} />
-            <span className="font-bold text-sm">
-              {csMeta.subject_name} — Kelas {csMeta.class_name}
+            <span className="font-display font-bold text-base">
+              {csMeta.subject_name}, Kelas {csMeta.class_name}
             </span>
-            <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold">
+            <span className="text-xs px-2 py-0.5 bg-paper/15 font-medium">
               {curriculum.name}
             </span>
-            <span className="text-slate-300">
-              KKM/KKTP: <strong className="font-mono text-white">{csMeta.kkm}</strong>
+            <span className="text-xs num">
+              KKM/KKTP: <strong>{csMeta.kkm}</strong>
             </span>
           </div>
-          <div className="flex items-center gap-4 font-mono">
+          <div className="flex items-center gap-6 text-sm num">
             <span>
-              Rata-rata: <strong className="text-emerald-300">{classAvg}</strong>
+              Rata-rata: <strong>{classAvg}</strong>
             </span>
             <span>
-              Tuntas:{" "}
-              <strong className="text-emerald-300">
-                {passedCount}/{scoredRows.length}
-              </strong>
+              Tuntas: <strong>{passedCount}/{scoredRows.length}</strong>
             </span>
           </div>
         </div>
       )}
 
-      {/* Optional TP Editor Drawer */}
+      {/* TP Editor Disclosure */}
       {showTpEditor && csMeta && (
-        <div className="mb-5 bg-amber-50/70 border border-amber-200 rounded-2xl p-4 space-y-2.5">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-amber-900 font-bold text-sm">
-              <BookOpen className="w-4 h-4" />
-              Tujuan Pembelajaran (TP) — {csMeta.subject_name}
+        <div className="mb-6 bg-paper-2 border-l-4 border-mark p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 font-display font-bold text-ink">
+              <BookOpen className="w-4 h-4 text-mark" aria-hidden="true" />
+              Tujuan Pembelajaran (TP): {csMeta.subject_name}
             </div>
-            <button
-              onClick={saveTpList}
-              className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold"
-            >
+            <button type="button" onClick={saveTpList} className="hm-btn-primary">
               Simpan TP
             </button>
           </div>
-          <p className="text-xs text-amber-800">
-            Tulis 1 Tujuan Pembelajaran per baris. Daftar ini otomatis dipakai tombol{" "}
-            <strong>Generate Deskripsi</strong> untuk merangkai narasi capaian rapor.
+          <p className="text-xs text-ink-2">
+            Tulis 1 Tujuan Pembelajaran per baris. Daftar ini otomatis dipakai tombol Generate deskripsi untuk merangkai narasi rapor.
           </p>
           <textarea
             rows={4}
             value={tpText}
             onChange={(e) => setTpText(e.target.value)}
-            className="w-full p-3 text-xs rounded-xl border border-amber-300 bg-white"
+            className="hm-textarea"
           />
         </div>
       )}
 
       {toast && (
-        <div className="mb-4 px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
+        <div role="status" className="mb-5 px-4 py-3 bg-paper-2 border-l-4 border-field text-ink text-sm font-medium">
           {toast}
         </div>
       )}
 
-      {/* Gradebook Table */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
-                <th className="py-3 px-3 text-left w-10">No</th>
-                <th className="py-3 px-3 text-left min-w-44">Siswa</th>
-                {(curriculum?.components || []).map((comp) => (
-                  <th key={comp.key} className="py-3 px-2 text-center w-24">
-                    <div>{comp.shortLabel}</div>
-                    <div className="text-[10px] font-normal text-slate-400">
-                      Bobot {comp.weight}%
-                    </div>
-                  </th>
-                ))}
-                {curriculum?.type === "k13" && (
-                  <>
-                    <th className="py-3 px-2 text-center w-16 bg-blue-50/50">KI-3</th>
-                    <th className="py-3 px-2 text-center w-16 bg-indigo-50/50">KI-4</th>
-                  </>
-                )}
-                <th className="py-3 px-2 text-center w-20 bg-emerald-50/50">Akhir</th>
-                <th className="py-3 px-2 text-center w-24">Status</th>
-                <th className="py-3 px-3 text-left min-w-72">
-                  Deskripsi Capaian Kompetensi Rapor
+      {/* Swiss Gradebook Table */}
+      <div className="overflow-x-auto">
+        <table className="hm-table">
+          <thead>
+            <tr>
+              <th className="w-10">No</th>
+              <th className="min-w-44">Siswa</th>
+              {(curriculum?.components || []).map((comp) => (
+                <th key={comp.key} className="text-center w-24">
+                  <div>{comp.shortLabel}</div>
+                  <div className="text-xs font-normal text-muted num">
+                    Bobot {comp.weight}%
+                  </div>
                 </th>
+              ))}
+              {curriculum?.type === "k13" && (
+                <>
+                  <th className="text-center w-16 bg-paper-2">KI-3</th>
+                  <th className="text-center w-16 bg-paper-2">KI-4</th>
+                </>
+              )}
+              <th className="text-center w-20 bg-paper-2">Akhir</th>
+              <th className="text-center w-24">Status</th>
+              <th className="min-w-72">Deskripsi capaian kompetensi rapor</th>
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
+              <tr>
+                <td colSpan={12} className="py-10 text-center text-muted">
+                  Memuat buku nilai…
+                </td>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {loading ? (
-                <tr>
-                  <td colSpan={12} className="py-10 text-center text-slate-400">
-                    Memuat buku nilai...
+            ) : rows.length === 0 ? (
+              <tr>
+                <td colSpan={12} className="py-10 text-center text-muted">
+                  Belum ada siswa di kelas ini. Tambahkan siswa di menu Data siswa.
+                </td>
+              </tr>
+            ) : (
+              rows.map((row, idx) => (
+                <tr key={row.student_id} className="align-top">
+                  <td className="text-xs text-muted num">{idx + 1}</td>
+                  <td>
+                    <div className="font-semibold text-ink leading-snug">
+                      {row.student_name}
+                    </div>
+                    <div className="text-xs text-muted num">
+                      NIS {row.student_nis}
+                    </div>
                   </td>
-                </tr>
-              ) : rows.length === 0 ? (
-                <tr>
-                  <td colSpan={12} className="py-10 text-center text-slate-400">
-                    Belum ada siswa di kelas ini. Tambahkan siswa di menu Data Siswa.
-                  </td>
-                </tr>
-              ) : (
-                rows.map((row, idx) => (
-                  <tr key={row.student_id} className="hover:bg-slate-50/60 align-top">
-                    <td className="py-3 px-3 text-xs font-mono text-slate-400">{idx + 1}</td>
-                    <td className="py-3 px-3">
-                      <div className="font-semibold text-slate-900 leading-snug">
-                        {row.student_name}
-                      </div>
-                      <div className="text-[11px] font-mono text-slate-400">
-                        NIS {row.student_nis}
-                      </div>
-                    </td>
 
-                    {(curriculum?.components || []).map((comp) => (
-                      <td key={comp.key} className="py-2.5 px-1.5 text-center">
-                        <input
-                          type="number"
-                          min={0}
-                          max={100}
-                          step="0.5"
-                          value={row.scores[comp.key] ?? ""}
-                          onChange={(e) => updateScore(idx, comp.key, e.target.value)}
-                          placeholder="—"
-                          className="w-16 px-2 py-1.5 text-center text-sm font-mono font-semibold rounded-lg border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none"
-                        />
-                      </td>
-                    ))}
-
-                    {curriculum?.type === "k13" && (
-                      <>
-                        <td className="py-3 px-2 text-center font-mono text-xs font-bold text-blue-700 bg-blue-50/30">
-                          {row.knowledge_score ?? "—"}
-                        </td>
-                        <td className="py-3 px-2 text-center font-mono text-xs font-bold text-indigo-700 bg-indigo-50/30">
-                          {row.skill_score ?? "—"}
-                        </td>
-                      </>
-                    )}
-
-                    <td className="py-3 px-2 text-center bg-emerald-50/30">
-                      <div className="font-mono font-extrabold text-base text-slate-900">
-                        {row.final_score ?? "—"}
-                      </div>
-                      <div className="text-[11px] font-bold text-emerald-700">
-                        Predikat {row.predicate}
-                      </div>
-                    </td>
-
-                    <td className="py-3 px-2 text-center">
-                      {row.final_score === null ? (
-                        <span className="text-xs text-slate-400">Kosong</span>
-                      ) : row.passed ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                          <CheckCircle2 className="w-3 h-3" /> Tuntas
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200">
-                          <AlertTriangle className="w-3 h-3" /> Remedial
-                        </span>
-                      )}
-                    </td>
-
-                    <td className="py-2.5 px-3">
-                      <textarea
-                        rows={2}
-                        value={row.final_description}
-                        onChange={(e) => {
-                          const next = [...rows];
-                          next[idx] = { ...next[idx], final_description: e.target.value };
-                          setRows(next);
-                        }}
-                        placeholder="Klik 'Generate Deskripsi' atau tulis narasi capaian siswa..."
-                        className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 focus:border-emerald-500 outline-none leading-relaxed"
+                  {(curriculum?.components || []).map((comp) => (
+                    <td key={comp.key} className="text-center">
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        step="0.5"
+                        aria-label={`Nilai ${comp.shortLabel} untuk ${row.student_name}`}
+                        value={row.scores[comp.key] ?? ""}
+                        onChange={(e) => updateScore(idx, comp.key, e.target.value)}
+                        placeholder="-"
+                        className="hm-input w-16 text-center num font-semibold px-1.5"
                       />
                     </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                  ))}
+
+                  {curriculum?.type === "k13" && (
+                    <>
+                      <td className="text-center num text-xs font-bold text-field bg-paper-2">
+                        {row.knowledge_score ?? "-"}
+                      </td>
+                      <td className="text-center num text-xs font-bold text-ink bg-paper-2">
+                        {row.skill_score ?? "-"}
+                      </td>
+                    </>
+                  )}
+
+                  <td className="text-center bg-paper-2">
+                    <div className="num font-display font-bold text-base text-ink">
+                      {row.final_score ?? "-"}
+                    </div>
+                    <div className="text-xs font-semibold text-field">
+                      Predikat {row.predicate}
+                    </div>
+                  </td>
+
+                  <td className="text-center">
+                    {row.final_score === null ? (
+                      <span className="text-xs text-muted">Kosong</span>
+                    ) : row.passed ? (
+                      <span className="text-xs font-semibold text-success">
+                        Tuntas
+                      </span>
+                    ) : (
+                      <span className="inline-block px-2 py-0.5 text-xs font-semibold bg-mark text-mark-ink">
+                        Remedial
+                      </span>
+                    )}
+                  </td>
+
+                  <td>
+                    <textarea
+                      rows={2}
+                      aria-label={`Deskripsi rapor ${row.student_name}`}
+                      value={row.final_description}
+                      onChange={(e) => {
+                        const next = [...rows];
+                        next[idx] = { ...next[idx], final_description: e.target.value };
+                        setRows(next);
+                      }}
+                      placeholder="Klik Generate deskripsi atau tulis narasi capaian siswa…"
+                      className="hm-textarea text-xs leading-relaxed"
+                    />
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
       </div>
     </AppShell>
   );
